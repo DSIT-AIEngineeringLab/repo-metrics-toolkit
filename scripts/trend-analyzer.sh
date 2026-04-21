@@ -12,7 +12,8 @@ if [ ! -d "$HISTORY_DIR" ]; then
 fi
 
 CSV_FILES=$(find "$HISTORY_DIR" -maxdepth 1 -name 'weekly-*.csv' 2>/dev/null | sort || true)
-FILE_COUNT=$(echo "$CSV_FILES" | grep -c . 2>/dev/null || echo 0)
+FILE_COUNT=$(echo "$CSV_FILES" | grep -c . 2>/dev/null || true)
+FILE_COUNT="${FILE_COUNT:-0}"
 
 if [ "$FILE_COUNT" -lt 1 ]; then
   echo "TREND_AVAILABLE=0"

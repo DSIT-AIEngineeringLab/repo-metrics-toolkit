@@ -106,12 +106,12 @@ if [ -n "$SINCE" ]; then
   FILE_TYPES=$(git_log_since --name-only --format="" | sort -u | \
     awk -F. 'NF>1 {ext=$NF; counts[ext]++} NF==1 {counts["(none)"]++}
     END {for(e in counts) print counts[e], e}' | sort -rn | head -5 | \
-    awk '{printf "%s:%d%s", $2, $1, (NR<5?"|":"")}' || echo "")
+    awk '{a[NR]=$2":"$1} END {for(i=1;i<=NR;i++) printf "%s%s", a[i], (i<NR?"|":"")}' || echo "")
 else
   FILE_TYPES=$(git ls-files 2>/dev/null | \
     awk -F. 'NF>1 {ext=$NF; counts[ext]++} NF==1 {counts["(none)"]++}
     END {for(e in counts) print counts[e], e}' | sort -rn | head -5 | \
-    awk '{printf "%s:%d%s", $2, $1, (NR<5?"|":"")}' || echo "")
+    awk '{a[NR]=$2":"$1} END {for(i=1;i<=NR;i++) printf "%s%s", a[i], (i<NR?"|":"")}' || echo "")
 fi
 
 # --- Branch count and newest 3 branches ---
@@ -124,9 +124,13 @@ NEWEST_BRANCHES=$(git branch -a --sort=-committerdate --format='%(refname:short)
 
 TOTAL_TAGS=$(git tag 2>/dev/null | wc -l | tr -d ' ' || echo 0)
 if [ -n "$SINCE" ]; then
-  FIRST_COMMIT_TS=$(git_log_since -1 --format='%at' || echo 0)
-  RECENT_TAGS=$(git tag --sort=-creatordate --format='%(creatordate:unix)' 2>/dev/null | \
-    awk -v cutoff="$FIRST_COMMIT_TS" '$1 >= cutoff {count++} END {print count+0}' || echo 0)
+  FIRST_COMMIT_TS=$(git_log_since -1 --format='%at' || true)
+  if [ -n "$FIRST_COMMIT_TS" ] && [ "$FIRST_COMMIT_TS" -gt 0 ] 2>/dev/null; then
+    RECENT_TAGS=$(git tag --sort=-creatordate --format='%(creatordate:unix)' 2>/dev/null | \
+      awk -v cutoff="$FIRST_COMMIT_TS" '$1 >= cutoff {count++} END {print count+0}' || echo 0)
+  else
+    RECENT_TAGS=0
+  fi
 else
   RECENT_TAGS="$TOTAL_TAGS"
 fi
@@ -134,7 +138,8 @@ fi
 # --- Merge conflict indicators ---
 
 MERGE_COMMITS_WITH_CHANGES=$(git_log_since --merges --shortstat --format="" | \
-  grep -c "files\? changed" || echo 0)
+  grep -c "files\? changed" || true)
+MERGE_COMMITS_WITH_CHANGES="${MERGE_COMMITS_WITH_CHANGES:-0}"
 if [ "${PRS:-0}" -gt 0 ]; then
   CONFLICT_RATIO=$(awk "BEGIN {printf \"%.0f\", (${MERGE_COMMITS_WITH_CHANGES:-0} / ${PRS:-1}) * 100}" || echo 0)
 else
