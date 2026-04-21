@@ -1,50 +1,202 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Version change: 0.0.0 → 1.0.0 (initial ratification)
+Modified principles: N/A (all new)
+Added sections:
+  - 7 Core Principles (Privacy-First, Local-Only, Non-Invasive,
+    Developer-Controlled, Simplicity, Portability, Transparency)
+  - Data Boundaries (additional constraints)
+  - Development Workflow
+  - Governance
+Removed sections: None
+Templates requiring updates:
+  - .specify/templates/plan-template.md — ✅ no changes needed
+    (Constitution Check section will be filled dynamically)
+  - .specify/templates/spec-template.md — ✅ no changes needed
+  - .specify/templates/tasks-template.md — ✅ no changes needed
+Follow-up TODOs: None
+-->
+
+# Claude Code Metrics Toolkit Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Privacy-First
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All data collection MUST be limited to git log metadata only.
+The toolkit MUST NEVER access:
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- Source code or file contents
+- Commit messages or descriptions
+- Individual author names (only aggregate counts)
+- File paths or directory names
+- Uncommitted or staged changes
+- Environment variables beyond USER
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Rationale**: Developers trust the toolkit because it cannot
+exfiltrate intellectual property. This is a hard constraint
+that cannot be relaxed for convenience.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. Local-Only
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+The toolkit MUST make zero network calls during any operation.
+All data MUST remain on the developer's local filesystem until
+the developer explicitly chooses to share it.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- No telemetry, analytics, or phone-home behavior
+- No automatic uploads or sync
+- No dependency on remote services for any feature
+- All operations MUST succeed without internet connectivity
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**Rationale**: Government and enterprise environments require
+air-gap compatibility. Even in connected environments, local-only
+ensures compliance with data sovereignty policies.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### III. Non-Invasive
+
+The toolkit MUST install exclusively within the `.claude/`
+directory. It MUST NOT:
+
+- Modify existing project files (source, config, CI/CD)
+- Add dependencies to the project's package manager
+- Alter the project's build or test pipeline
+- Require changes to the project's directory structure
+
+The only exception is appending `.claude/metrics/` to
+`.gitignore` during setup (additive, non-destructive).
+
+**Rationale**: Adoption requires zero risk to existing
+workflows. A developer MUST be able to remove the toolkit
+by deleting `.claude/` with no side effects.
+
+### IV. Developer-Controlled
+
+Developers MUST have explicit control over every data
+disclosure event. Specifically:
+
+- Baseline and weekly reports are generated on-demand only
+- CSV files MUST be manually submitted (email or upload)
+- Optional hooks MUST be opt-in with a global disable switch
+- No scheduled or background data collection without consent
+
+**Rationale**: Developer autonomy is non-negotiable.
+The toolkit serves the developer; the developer does not
+serve the toolkit.
+
+### V. Simplicity
+
+The toolkit MUST have exactly two dependencies:
+
+- Required: `git` and `bash` — nothing else
+- Implementation: Bash scripts + Claude Code skills/hooks
+- No jq, no python, no node, no compiled binaries
+- No package managers, installers, or build steps
+
+Every script MUST be readable by a junior developer in
+under 5 minutes. Prefer verbose clarity over clever brevity.
+
+**Rationale**: Simplicity enables auditability, portability,
+and maintainability. Complex tooling creates resistance to
+adoption and barriers to contribution.
+
+### VI. Portability
+
+The toolkit MUST work in any environment where `git` and
+`bash` are available:
+
+- Air-gapped networks (copy-to-install via USB/archive)
+- macOS, Linux, and WSL environments
+- Any git repository regardless of size or hosting provider
+- No cloud accounts, API keys, or service credentials required
+
+Installation MUST complete in under 1 minute by copying
+skill files to ~/.claude/skills/ (global) or .claude/skills/
+(per-project). RTK-style repo-as-distribution.
+
+**Rationale**: The toolkit targets diverse government
+departments with varying infrastructure constraints.
+Portability maximizes reach.
+
+### VII. Transparency
+
+Every script, skill definition, and hook MUST be
+human-readable and inspectable. Developers MUST be able to:
+
+- Read the source of every script before running it
+- Verify exactly what data is collected by examining code
+- Understand the full data flow from collection to CSV output
+- Audit hook behavior by reviewing `.claude/settings.json`
+
+No obfuscation, minification, or binary-only distribution.
+
+**Rationale**: Trust requires verifiability. Transparency
+is not optional — it is the mechanism by which all other
+principles are enforced.
+
+## Data Boundaries
+
+The toolkit collects and reports ONLY the following metrics:
+
+| Metric | Baseline | Weekly | Source |
+|--------|----------|--------|--------|
+| Commit count (non-merge) | Total | Delta | `git log --no-merges` |
+| PR count (merge commits) | Total | Delta | `git log --merges` |
+| Lines added | Total | Delta | `git log --numstat` |
+| Lines removed | Total | Delta | `git log --numstat` |
+| Contributor count | Total | Active | `git log --format=%ae` |
+| File count / changed | Total | Changed | `git ls-files` / `git log --name-only` |
+
+Optional hook data (opt-in only):
+
+| Metric | Source | What is logged |
+|--------|--------|----------------|
+| Tool usage | PostToolUse hook | Timestamp + tool name only |
+| Test runs | PostToolUse hook | Timestamp + "test" label only |
+| Sessions | Session hooks | Timestamp + start/end label only |
+
+Anything not in these tables MUST NOT be collected.
+
+## Development Workflow
+
+### For Toolkit Development
+
+1. All changes MUST maintain backward compatibility with
+   existing baseline.json files
+2. New metrics MUST be additive — never remove or rename
+   existing CSV columns
+3. Scripts MUST be tested against repos with: zero commits,
+   one commit, thousands of commits, and binary files
+4. Hook changes MUST preserve the opt-in/disable pattern
+5. CSV output MUST conform to RFC 4180
+
+### For Toolkit Users
+
+1. Install skills globally: copy to `~/.claude/skills/` or run `/metrics-install`
+2. Run `/baseline` once per repo (self-bootstraps everything)
+3. Run `/weekly-update` weekly (or as needed)
+4. Manually submit CSV files through approved channels
+5. Optionally run `/metrics-setup` to install activity hooks
+6. Use `/metrics-report`, `/metrics-health`, `/metrics-compare`, `/metrics-export` for deeper analysis
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution defines the non-negotiable principles for
+the Claude Code Metrics Toolkit. All contributions, extensions,
+and modifications MUST comply.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- **Amendment process**: Propose changes via pull request with
+  rationale. Principles I (Privacy-First) and II (Local-Only)
+  require unanimous approval. Other principles require standard
+  review.
+- **Versioning**: Constitution follows semantic versioning.
+  MAJOR = principle removal or redefinition. MINOR = new
+  principle or material expansion. PATCH = clarification or
+  wording fix.
+- **Compliance**: Every PR MUST be reviewed against this
+  constitution. Violations block merge.
+- **Guidance**: Use `CLAUDE.md` for runtime development
+  guidance that supplements but does not override this
+  constitution.
+
+**Version**: 1.1.0 | **Ratified**: 2026-04-21 | **Last Amended**: 2026-04-21
