@@ -111,8 +111,8 @@ Establish initial baseline metrics for this repository by analyzing the entire g
 
 4. **Save CSV with header row**:
    ```bash
-   echo "type,developer,timestamp,commits,prs_merged,lines_added,lines_removed,contributors,files" > .claude/metrics/baseline.csv
-   echo "baseline,${USER:-unknown},$TIMESTAMP,$COMMITS,$PRS,$LINES_ADDED,$LINES_REMOVED,$CONTRIBUTORS,$FILES_CHANGED" >> .claude/metrics/baseline.csv
+   echo "type,developer,timestamp,commits,prs,lines_added,lines_removed,contributors,files,commits_small,commits_medium,commits_large,median_commit_size,busiest_day,avg_hours_between_commits,file_types,branches,tags" > .claude/metrics/baseline.csv
+   echo "baseline,${USER:-unknown},$TIMESTAMP,$COMMITS,$PRS,$LINES_ADDED,$LINES_REMOVED,$CONTRIBUTORS,$FILES_CHANGED,$COMMITS_SMALL,$COMMITS_MEDIUM,$COMMITS_LARGE,$MEDIAN_COMMIT_SIZE,$BUSIEST_DAY_NAME,$AVG_HOURS_BETWEEN,\"$FILE_TYPES\",$BRANCH_COUNT,$TOTAL_TAGS" >> .claude/metrics/baseline.csv
    ```
 
 5. **Display results** in this format:

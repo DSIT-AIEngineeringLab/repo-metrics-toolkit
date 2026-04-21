@@ -25,7 +25,7 @@ Copies all toolkit skills to ~/.claude/skills/ so they're available in every pro
 2. **Copy skills to global location**:
    ```bash
    mkdir -p ~/.claude/skills
-   for skill in baseline weekly-update metrics-setup metrics-report metrics-health metrics-compare metrics-export; do
+   for skill in baseline weekly-update metrics-setup metrics-report metrics-health metrics-compare metrics-export metrics-desktop; do
      if [ -d "skills/$skill" ]; then
        mkdir -p ~/.claude/skills/$skill
        cp skills/$skill/SKILL.md ~/.claude/skills/$skill/SKILL.md
@@ -48,6 +48,7 @@ Copies all toolkit skills to ~/.claude/skills/ so they're available in every pro
      /metrics-health  — Repo health score (0-100)
      /metrics-compare — Compare time periods or branches
      /metrics-export  — Export all historical data
+     /metrics-desktop — Copy metrics to Desktop for sharing
 
    Usage:
      1. Open any git repo in Claude Code
