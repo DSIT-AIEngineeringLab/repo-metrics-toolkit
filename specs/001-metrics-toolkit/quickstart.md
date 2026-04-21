@@ -47,6 +47,6 @@ All git commands are read-only. Safe to run on your active working copy. Only wr
 ## Uninstall
 
 ```bash
-rm -rf ~/.claude/skills/{baseline,weekly-update,metrics-report,metrics-health,metrics-compare,metrics-export,metrics-setup,metrics-desktop}
+rm -rf ~/.claude/skills/{baseline,weekly-update,metrics-install,metrics-report,metrics-health,metrics-compare,metrics-export,metrics-setup,metrics-desktop}
 rm -rf .claude/metrics/ .claude/scripts/ .claude/hooks/
 ```
