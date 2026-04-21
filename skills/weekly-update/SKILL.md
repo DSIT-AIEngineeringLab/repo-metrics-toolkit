@@ -10,7 +10,13 @@ allowed-tools: Bash Read Write
 
 Generate a report showing this week's activity and cumulative changes since baseline. Saves CSV and JSON files for submission.
 
-## Privacy Notice
+## Safety
+
+- All git commands are read-only — never modifies repo state or working tree
+- Warns if rebase, merge, or cherry-pick is in progress
+- Only writes to .claude/metrics/ — never touches project files
+
+## Privacy
 
 - Only analyzes git commit metadata (counts only)
 - Never accesses file contents, commit messages, author names, or uncommitted changes

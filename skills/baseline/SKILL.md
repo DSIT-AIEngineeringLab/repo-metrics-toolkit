@@ -8,9 +8,17 @@ allowed-tools: Bash Read Write
 
 # Baseline Metrics Generator
 
-Establish initial baseline metrics for this repository by analyzing the entire git commit history. Run once per repo. Self-bootstraps all required scripts on first run.
+Establish a baseline snapshot of the current repo state. Uses fast read-only git commands — does NOT scan full commit history. Safe to run on any working copy. Self-bootstraps all required scripts on first run.
 
-## Privacy Notice
+## Safety
+
+- All git commands are read-only (git log, git ls-files, git rev-list, git branch, git tag)
+- Never runs git checkout, switch, stash, fetch, pull, reset, clean, or any write command
+- Warns if rebase, merge, or cherry-pick is in progress
+- Only writes to .claude/ directory — never modifies project source files
+- Asks before modifying .gitignore
+
+## Privacy
 
 - Only analyzes git commit metadata (aggregate counts only)
 - Never accesses file contents, commit messages, or uncommitted changes
@@ -48,7 +56,7 @@ Establish initial baseline metrics for this repository by analyzing the entire g
    - Use `set -euo pipefail`, start with git repo check, clean up temp file with trap
    - `chmod +x` after creation
 
-   Add to .gitignore:
+   Add `.claude/metrics/` to .gitignore if not already present. **Ask the user before modifying .gitignore** — show them what will be added and let them confirm. If they decline, warn that metrics files may show up in `git status` but proceed anyway.
    ```bash
    grep -qF '.claude/metrics/' .gitignore 2>/dev/null || echo '.claude/metrics/' >> .gitignore
    ```
