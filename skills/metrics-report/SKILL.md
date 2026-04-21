@@ -1,6 +1,7 @@
 ---
 name: metrics-report
-description: Generate a formatted markdown metrics report with trends and sparklines.
+description: Generate a formatted markdown metrics report with trend sparklines and week-over-week comparisons.
+when_to_use: When a developer wants a rich summary of repo activity with visual trends and an executive overview.
 user-invocable: true
 allowed-tools: Bash Read Write
 ---

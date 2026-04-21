@@ -116,7 +116,8 @@ fi
 
 # --- Branch count and newest 3 branches ---
 
-BRANCH_COUNT=$(git branch -r 2>/dev/null | grep -cv HEAD || echo 0)
+# shellcheck disable=SC2126
+BRANCH_COUNT=$(git branch -r 2>/dev/null | grep -v HEAD | wc -l | tr -d ' ' || echo 0)
 LOCAL_BRANCH_COUNT=$(git branch 2>/dev/null | wc -l | tr -d ' ' || echo 0)
 NEWEST_BRANCHES=$(git branch -a --sort=-committerdate --format='%(refname:short)' 2>/dev/null | head -3 | tr '\n' ',' | sed 's/,$//' || echo "")
 

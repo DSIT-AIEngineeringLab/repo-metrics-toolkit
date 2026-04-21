@@ -1,6 +1,7 @@
 ---
 name: metrics-desktop
-description: Export all metrics to a folder on your Desktop, ready to email or share.
+description: Export all metrics to a named folder on your Desktop, ready to zip and email or drop in a shared drive.
+when_to_use: When a developer wants to share metrics with their team by exporting everything to an easy-to-find location.
 user-invocable: true
 allowed-tools: Bash Read Write
 ---

@@ -1,6 +1,8 @@
 ---
 name: metrics-compare
-description: Compare metrics between two time periods or two branches.
+description: Compare repository metrics between two time periods or two branches side by side.
+when_to_use: When a developer wants to compare activity across sprints, releases, or branches.
+argument-hint: "last 7 days vs last 14 days" or "main vs feature-branch"
 user-invocable: true
 allowed-tools: Bash Read Write
 ---

@@ -1,6 +1,7 @@
 ---
 name: metrics-install
-description: Install the Claude Code Metrics Toolkit globally. Run once from the toolkit repo.
+description: Install the Claude Code Metrics Toolkit globally so all skills are available in every project.
+when_to_use: When first setting up the toolkit or updating to a new version. Run from the toolkit repo root.
 user-invocable: true
 allowed-tools: Bash Read Write
 ---

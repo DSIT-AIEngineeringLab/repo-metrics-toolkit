@@ -1,6 +1,7 @@
 ---
 name: metrics-setup
-description: Install optional activity tracking hooks in the current project.
+description: Install optional Claude Code activity tracking hooks in the current project for richer weekly reports.
+when_to_use: When a developer wants to track tool usage, test runs, and session activity in this project.
 user-invocable: true
 allowed-tools: Bash Read Write
 ---
@@ -88,8 +89,8 @@ Hooks NEVER log: command contents, file paths, file contents, or tool output.
          {
            "matcher": "Bash|Edit|Write",
            "hooks": [
-             { "type": "command", "command": ".claude/hooks/log-activity.sh", "async": true, "timeout": 1 },
-             { "type": "command", "command": ".claude/hooks/track-tests.sh", "async": true, "timeout": 1 }
+             { "type": "command", "command": ".claude/hooks/log-activity.sh", "async": true, "timeout": 30 },
+             { "type": "command", "command": ".claude/hooks/track-tests.sh", "async": true, "timeout": 30 }
            ]
          }
        ],

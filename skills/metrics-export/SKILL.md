@@ -1,6 +1,7 @@
 ---
 name: metrics-export
-description: Export all historical metrics as a consolidated CSV and JSON file.
+description: Export all historical metrics as a single consolidated CSV and JSON file for archival or analysis.
+when_to_use: When a developer wants to combine all baseline and weekly data into one file for sharing or import.
 user-invocable: true
 allowed-tools: Bash Read Write
 ---
@@ -19,27 +20,20 @@ Consolidate all baseline and weekly CSV files into a single export for archival 
 
    If no files found, tell user to run `/baseline` and `/weekly-update` first.
 
-2. **Build consolidated CSV**:
+2. **Build consolidated CSV**: Both baseline and weekly CSVs now use the same unified schema (report_type,date,developer,...,total_tags — 23 columns). Simply concatenate them:
    ```bash
    DATE=$(date +%Y-%m-%d)
    OUTPUT=".claude/metrics/export-$DATE.csv"
 
-   # Write header
-   echo "source,week_ending,developer,commits,prs,lines_added,lines_removed,net_lines,contributors,files_changed" > "$OUTPUT"
+   # Write header (same as both baseline and weekly CSVs)
+   head -1 "$BASELINE_CSV" > "$OUTPUT"
 
-   # Add baseline row
-   if [ -f "$BASELINE_CSV" ]; then
-     tail -1 "$BASELINE_CSV" | while IFS=',' read -r type developer ts commits prs added removed contribs files; do
-       NET=$((added - removed))
-       echo "baseline,,$developer,$commits,$prs,$added,$removed,$NET,$contribs,$files" >> "$OUTPUT"
-     done
-   fi
+   # Add baseline data row
+   tail -1 "$BASELINE_CSV" >> "$OUTPUT"
 
-   # Add weekly rows (prepend "weekly," source column to match export header)
-   for csv in $WEEKLY_CSVS; do
-     tail -1 "$csv" | while IFS= read -r line; do
-       echo "weekly,$line" >> "$OUTPUT"
-     done
+   # Add all weekly data rows (skip headers)
+   for csv in $(ls .claude/metrics/weekly-*.csv 2>/dev/null | sort); do
+     tail -1 "$csv" >> "$OUTPUT"
    done
    ```
 

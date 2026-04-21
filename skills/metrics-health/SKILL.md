@@ -1,6 +1,7 @@
 ---
 name: metrics-health
 description: Generate a repo health score (0-100) based on commit frequency, contributor diversity, churn rate, and PR velocity.
+when_to_use: When a developer wants a quick health check on their repository with actionable recommendations.
 user-invocable: true
 allowed-tools: Bash Read Write
 ---

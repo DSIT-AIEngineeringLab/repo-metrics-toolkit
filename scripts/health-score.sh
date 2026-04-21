@@ -3,6 +3,15 @@ set -euo pipefail
 
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "ERROR: Not a git repository" >&2; exit 1; }
 
+TOTAL_COMMITS=$(git rev-list --count HEAD 2>/dev/null || echo 0)
+if [ "$TOTAL_COMMITS" -eq 0 ]; then
+  echo "HEALTH_SCORE=0"; echo "FREQ_SCORE=0"; echo "DIVERSITY_SCORE=0"
+  echo "CHURN_SCORE=0"; echo "VELOCITY_SCORE=0"; echo "AVG_COMMITS_PER_WEEK=0"
+  echo "AVG_PRS_PER_WEEK=0"; echo "TOTAL_CONTRIBUTORS=0"; echo "RECENT_CONTRIBUTORS=0"
+  echo "HIGH_CHURN_FILES=0"
+  exit 0
+fi
+
 commits_in_window() {
   local since_days="$1"
   local until_days="$2"
@@ -32,8 +41,8 @@ else
   FREQ_SCORE=0
 fi
 
-TOTAL_CONTRIBUTORS=$(git log --format='%ae' 2>/dev/null | sort -u | grep -c . || echo 0)
-RECENT_CONTRIBUTORS=$(git log --since="30 days ago" --format='%ae' 2>/dev/null | sort -u | grep -c . || echo 0)
+TOTAL_CONTRIBUTORS=$(git log --format='%ae' 2>/dev/null | sort -u | wc -l | tr -d ' ' || echo 0)
+RECENT_CONTRIBUTORS=$(git log --since="30 days ago" --format='%ae' 2>/dev/null | sort -u | wc -l | tr -d ' ' || echo 0)
 
 if [ "$TOTAL_CONTRIBUTORS" -gt 0 ]; then
   DIVERSITY_SCORE=$(( (RECENT_CONTRIBUTORS * 100) / TOTAL_CONTRIBUTORS ))
@@ -45,7 +54,7 @@ fi
 HIGH_CHURN_FILES=$(git log --since="30 days ago" --name-only --format="" 2>/dev/null | \
   sort | uniq -c | sort -rn | awk '$1 >= 3 {count++} END {print count+0}' || echo 0)
 TOTAL_CHANGED_FILES=$(git log --since="30 days ago" --name-only --format="" 2>/dev/null | \
-  sort -u | grep -c . || echo 0)
+  sort -u | wc -l | tr -d ' ' || echo 0)
 
 if [ "$TOTAL_CHANGED_FILES" -gt 0 ]; then
   CHURN_RATIO=$(( (HIGH_CHURN_FILES * 100) / TOTAL_CHANGED_FILES ))

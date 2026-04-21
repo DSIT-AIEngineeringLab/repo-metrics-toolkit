@@ -1,6 +1,7 @@
 ---
 name: weekly-update
-description: Generate weekly update report showing changes since baseline. Outputs CSV for email submission.
+description: Generate weekly update report showing changes since baseline. Outputs CSV ready for email submission.
+when_to_use: When a developer wants to see what changed this week, generate a report, or create a CSV to submit.
 user-invocable: true
 allowed-tools: Bash Read Write
 ---
@@ -115,8 +116,8 @@ Generate a report showing this week's activity and cumulative changes since base
 7. **Save CSV with header row**:
    ```bash
    DATE=$(date +%Y-%m-%d)
-   HEADER="week_ending,developer,commits,prs,lines_added,lines_removed,net_lines,contributors,files_changed,commits_small,commits_medium,commits_large,median_commit_size,busiest_day,avg_hours_between,first_time_contributors,file_types,recent_tags,conflict_ratio,branches,local_branches"
-   DATA="$WEEK_ENDING,$DEVELOPER,$WEEK_COMMITS,$WEEK_PRS,$WEEK_LINES_ADDED,$WEEK_LINES_REMOVED,$WEEK_LINES_NET,$WEEK_CONTRIBUTORS,$WEEK_FILES_CHANGED,$WEEK_COMMITS_SMALL,$WEEK_COMMITS_MEDIUM,$WEEK_COMMITS_LARGE,$WEEK_MEDIAN_COMMIT_SIZE,$WEEK_BUSIEST_DAY,$WEEK_AVG_HOURS,$WEEK_FIRST_TIME,\"$WEEK_FILE_TYPES\",$WEEK_RECENT_TAGS,$WEEK_CONFLICT_RATIO,$BRANCH_COUNT,$LOCAL_BRANCH_COUNT"
+   HEADER="report_type,date,developer,commits,prs,lines_added,lines_removed,net_lines,contributors,files,commits_small,commits_medium,commits_large,median_commit_size,busiest_day,avg_hours_between,first_time_contributors,file_types,recent_tags,conflict_ratio,branches,local_branches,total_tags"
+   DATA="weekly,$WEEK_ENDING,$DEVELOPER,$WEEK_COMMITS,$WEEK_PRS,$WEEK_LINES_ADDED,$WEEK_LINES_REMOVED,$WEEK_LINES_NET,$WEEK_CONTRIBUTORS,$WEEK_FILES_CHANGED,$WEEK_COMMITS_SMALL,$WEEK_COMMITS_MEDIUM,$WEEK_COMMITS_LARGE,$WEEK_MEDIAN_COMMIT_SIZE,$WEEK_BUSIEST_DAY,$WEEK_AVG_HOURS,$WEEK_FIRST_TIME,\"$WEEK_FILE_TYPES\",$WEEK_RECENT_TAGS,$WEEK_CONFLICT_RATIO,$BRANCH_COUNT,$LOCAL_BRANCH_COUNT,$TOTAL_TAGS"
    if [ "$TOOL_USES" -gt 0 ] || [ "$TEST_RUNS" -gt 0 ] || [ "$SESSIONS" -gt 0 ]; then
      HEADER="$HEADER,tool_uses,test_runs,sessions"
      DATA="$DATA,$TOOL_USES,$TEST_RUNS,$SESSIONS"

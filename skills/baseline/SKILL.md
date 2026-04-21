@@ -1,6 +1,7 @@
 ---
 name: baseline
-description: Establish baseline metrics for this repository. Run once per repo to snapshot git history.
+description: Establish baseline metrics for this repository by analyzing entire git commit history. Run once per repo.
+when_to_use: When a developer wants to start tracking metrics, set up a baseline, or reset their baseline snapshot.
 user-invocable: true
 allowed-tools: Bash Read Write
 ---
@@ -61,11 +62,17 @@ Establish initial baseline metrics for this repository by analyzing the entire g
    ```
    Then read the file to get the values for display and CSV.
 
-4. **Save CSV with header row**:
-   ```bash
-   echo "type,developer,timestamp,commits,prs,lines_added,lines_removed,contributors,files,commits_small,commits_medium,commits_large,median_commit_size,busiest_day,avg_hours_between,file_types,branches,tags" > .claude/metrics/baseline.csv
+4. **Save CSV with header row**: Use the same column schema as weekly CSVs for consistency. The baseline CSV header must be:
    ```
-   Then append the data row using values from baseline.env.
+   report_type,date,developer,commits,prs,lines_added,lines_removed,net_lines,contributors,files,commits_small,commits_medium,commits_large,median_commit_size,busiest_day,avg_hours_between,first_time_contributors,file_types,recent_tags,conflict_ratio,branches,local_branches,total_tags
+   ```
+   - `report_type` = "baseline"
+   - `date` = the TIMESTAMP value
+   - `net_lines` = LINES_ADDED - LINES_REMOVED
+   - `first_time_contributors` = 0 (not applicable for baseline)
+   - `file_types` must be wrapped in double quotes since it contains pipe characters
+   - `recent_tags` = same as total_tags for baseline
+   - Write header + data row to `.claude/metrics/baseline.csv`
 
 5. **Display results** showing all key metrics: commits, PRs, lines added/removed/net, contributors, files, commit size breakdown, busiest day, avg hours between commits, file types, branches, tags.
 
