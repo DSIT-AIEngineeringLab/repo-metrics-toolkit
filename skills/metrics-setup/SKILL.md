@@ -95,10 +95,10 @@ Hooks NEVER log: command contents, file paths, file contents, or tool output.
          }
        ],
        "SessionStart": [
-         { "hooks": [{ "type": "command", "command": ".claude/hooks/track-session.sh", "async": true }] }
+         { "hooks": [{ "type": "command", "command": ".claude/hooks/track-session.sh", "async": true, "timeout": 30 }] }
        ],
        "SessionEnd": [
-         { "hooks": [{ "type": "command", "command": ".claude/hooks/track-session.sh", "async": true }] }
+         { "hooks": [{ "type": "command", "command": ".claude/hooks/track-session.sh", "async": true, "timeout": 30 }] }
        ]
      }
    }

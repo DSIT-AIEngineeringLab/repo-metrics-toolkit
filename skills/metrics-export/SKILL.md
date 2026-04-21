@@ -42,9 +42,21 @@ Consolidate all baseline and weekly CSV files into a single export for archival 
    JSON_OUTPUT=".claude/metrics/export-$DATE.json"
    echo '{"baseline":' > "$JSON_OUTPUT"
    if [ -f ".claude/metrics/baseline.env" ]; then
-     source .claude/metrics/baseline.env
+     while IFS='=' read -r key value; do
+       value="${value%\"}"
+       value="${value#\"}"
+       case "$key" in
+         TIMESTAMP) B_TS="$value" ;;
+         COMMITS) B_COMMITS="$value" ;;
+         PRS) B_PRS="$value" ;;
+         LINES_ADDED) B_LA="$value" ;;
+         LINES_REMOVED) B_LR="$value" ;;
+         CONTRIBUTORS) B_CONTRIBS="$value" ;;
+         FILES_CHANGED) B_FILES="$value" ;;
+       esac
+     done < .claude/metrics/baseline.env
      printf '{"timestamp":"%s","commits":%d,"prs":%d,"lines_added":%d,"lines_removed":%d,"contributors":%d,"files":%d}' \
-       "$TIMESTAMP" "$COMMITS" "$PRS" "$LINES_ADDED" "$LINES_REMOVED" "$CONTRIBUTORS" "$FILES_CHANGED" >> "$JSON_OUTPUT"
+       "$B_TS" "$B_COMMITS" "$B_PRS" "$B_LA" "$B_LR" "$B_CONTRIBS" "$B_FILES" >> "$JSON_OUTPUT"
    else
      echo 'null' >> "$JSON_OUTPUT"
    fi
