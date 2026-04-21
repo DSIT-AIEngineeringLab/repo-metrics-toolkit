@@ -19,75 +19,33 @@ Establish initial baseline metrics for this repository by analyzing the entire g
 
 1. **Self-bootstrap if needed**: Check if `.claude/scripts/analyze-repo.sh` exists. If it does not exist, bootstrap everything:
 
-   Create directories:
    ```bash
    mkdir -p .claude/scripts .claude/metrics .claude/metrics/history
    ```
 
-   Write analyze-repo.sh — this is the exact source script, copy it verbatim:
-   ```bash
-   cat > .claude/scripts/analyze-repo.sh << 'SCRIPTEOF'
-   #!/bin/bash
-   set -eu
-   git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "ERROR: Not a git repository" >&2; exit 1; }
-   SINCE="${1:-}"
-   if [ -n "$SINCE" ]; then
-     COMMITS=$(git log --no-merges --since="$SINCE" --oneline 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-     PRS=$(git log --merges --since="$SINCE" --oneline 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-     STATS=$(git log --since="$SINCE" --numstat --format="" 2>/dev/null | awk '{if($1!="-") added+=$1; if($2!="-") removed+=$2} END {printf "%d|%d", added+0, removed+0}' || echo "0|0")
-     LINES_ADDED=$(echo "$STATS" | cut -d'|' -f1); LINES_REMOVED=$(echo "$STATS" | cut -d'|' -f2)
-     CONTRIBUTORS=$(git log --since="$SINCE" --format='%ae' 2>/dev/null | sort -u | wc -l | tr -d ' ' || echo 0)
-     FILES_CHANGED=$(git log --since="$SINCE" --name-only --format="" 2>/dev/null | sort -u | wc -l | tr -d ' ' || echo 0)
-   else
-     COMMITS=$(git log --no-merges --oneline 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-     PRS=$(git log --merges --oneline 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-     STATS=$(git log --numstat --format="" 2>/dev/null | awk '{if($1!="-") added+=$1; if($2!="-") removed+=$2} END {printf "%d|%d", added+0, removed+0}' || echo "0|0")
-     LINES_ADDED=$(echo "$STATS" | cut -d'|' -f1); LINES_REMOVED=$(echo "$STATS" | cut -d'|' -f2)
-     CONTRIBUTORS=$(git log --format='%ae' 2>/dev/null | sort -u | wc -l | tr -d ' ' || echo 0)
-     FILES_CHANGED=$(git ls-files 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-   fi
-   TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-   echo "TIMESTAMP=\"$TIMESTAMP\""; echo "COMMITS=${COMMITS:-0}"; echo "PRS=${PRS:-0}"
-   echo "LINES_ADDED=${LINES_ADDED:-0}"; echo "LINES_REMOVED=${LINES_REMOVED:-0}"
-   echo "CONTRIBUTORS=${CONTRIBUTORS:-0}"; echo "FILES_CHANGED=${FILES_CHANGED:-0}"
-   SCRIPTEOF
-   chmod +x .claude/scripts/analyze-repo.sh
-   ```
+   Write `.claude/scripts/analyze-repo.sh` — the script must:
+   - Accept optional SINCE argument (e.g., "7 days ago")
+   - Use a helper function `git_log_since()` that adds `"--since=$SINCE"` (properly quoted) when SINCE is set
+   - Output 22 key=value pairs: TIMESTAMP, COMMITS (non-merge), PRS (merge commits), LINES_ADDED, LINES_REMOVED, CONTRIBUTORS, FILES_CHANGED, COMMITS_SMALL (<=10 lines), COMMITS_MEDIUM (<=100), COMMITS_LARGE (>100), MEDIAN_COMMIT_SIZE, FREQ_PATTERN (commits per day Mon-Sun pipe-separated), BUSIEST_DAY_NAME, AVG_HOURS_BETWEEN (commits), FIRST_TIME_CONTRIBUTORS (new authors in period vs before), FILE_TYPES (top 5 extensions colon-count pipe-separated), BRANCH_COUNT, LOCAL_BRANCH_COUNT, NEWEST_BRANCHES (top 3 comma-separated), TOTAL_TAGS, RECENT_TAGS, CONFLICT_RATIO
+   - Use only git + bash + awk + sort + wc — no jq
+   - Handle empty repos (all zeros), binary files in numstat (skip "-" entries)
+   - Use `set -eu` (no pipefail — needs to handle empty git output in pipes)
+   - Start with `git rev-parse --is-inside-work-tree` check
+   - String values must be quoted in output: `TIMESTAMP="..."`, `BUSIEST_DAY_NAME="..."`, etc.
+   - Numeric values unquoted: `COMMITS=42`
+   - For shortstat parsing, iterate fields and check if next field matches /insertion/ or /deletion/ (POSIX awk compatible)
+   - For commit frequency, use `--date=format:'%u'` (1=Mon through 7=Sun)
+   - For first-time contributors, use `comm -23` between period authors and pre-period authors
+   - `chmod +x` after creation
 
-   Write compare-baseline.sh:
-   ```bash
-   cat > .claude/scripts/compare-baseline.sh << 'SCRIPTEOF'
-   #!/bin/bash
-   set -euo pipefail
-   git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "ERROR: Not a git repository" >&2; exit 1; }
-   SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-   if [ ! -f ".claude/metrics/baseline.env" ]; then echo "ERROR: No baseline found. Run /baseline first." >&2; exit 1; fi
-   source .claude/metrics/baseline.env
-   BASELINE_COMMITS="${COMMITS:-0}"; BASELINE_PRS="${PRS:-0}"
-   BASELINE_LINES_ADDED="${LINES_ADDED:-0}"; BASELINE_LINES_REMOVED="${LINES_REMOVED:-0}"
-   BASELINE_LINES_NET=$((BASELINE_LINES_ADDED - BASELINE_LINES_REMOVED)); BASELINE_TS="${TIMESTAMP:-unknown}"
-   eval "$(bash "$SCRIPT_DIR/analyze-repo.sh" "7 days ago")"
-   WEEK_COMMITS="${COMMITS:-0}"; WEEK_PRS="${PRS:-0}"
-   WEEK_LINES_ADDED="${LINES_ADDED:-0}"; WEEK_LINES_REMOVED="${LINES_REMOVED:-0}"
-   WEEK_LINES_NET=$((WEEK_LINES_ADDED - WEEK_LINES_REMOVED))
-   WEEK_CONTRIBUTORS="${CONTRIBUTORS:-0}"; WEEK_FILES_CHANGED="${FILES_CHANGED:-0}"
-   eval "$(bash "$SCRIPT_DIR/analyze-repo.sh")"
-   CURRENT_COMMITS="${COMMITS:-0}"; CURRENT_PRS="${PRS:-0}"
-   CURRENT_LINES_NET=$(( (${LINES_ADDED:-0}) - (${LINES_REMOVED:-0}) ))
-   CUM_COMMITS=$((CURRENT_COMMITS - BASELINE_COMMITS)); CUM_PRS=$((CURRENT_PRS - BASELINE_PRS))
-   CUM_LINES_NET=$((CURRENT_LINES_NET - BASELINE_LINES_NET))
-   DEVELOPER="${USER:-unknown}"; WEEK_ENDING=$(date +%Y-%m-%d)
-   echo "BASELINE_TIMESTAMP=\"$BASELINE_TS\""; echo "BASELINE_COMMITS=$BASELINE_COMMITS"
-   echo "BASELINE_PRS=$BASELINE_PRS"; echo "BASELINE_LINES_NET=$BASELINE_LINES_NET"
-   echo "WEEK_ENDING=\"$WEEK_ENDING\""; echo "DEVELOPER=\"$DEVELOPER\""
-   echo "WEEK_COMMITS=$WEEK_COMMITS"; echo "WEEK_PRS=$WEEK_PRS"
-   echo "WEEK_LINES_ADDED=$WEEK_LINES_ADDED"; echo "WEEK_LINES_REMOVED=$WEEK_LINES_REMOVED"
-   echo "WEEK_LINES_NET=$WEEK_LINES_NET"; echo "WEEK_CONTRIBUTORS=$WEEK_CONTRIBUTORS"
-   echo "WEEK_FILES_CHANGED=$WEEK_FILES_CHANGED"
-   echo "CUM_COMMITS=$CUM_COMMITS"; echo "CUM_PRS=$CUM_PRS"; echo "CUM_LINES_NET=$CUM_LINES_NET"
-   SCRIPTEOF
-   chmod +x .claude/scripts/compare-baseline.sh
-   ```
+   Write `.claude/scripts/compare-baseline.sh` — the script must:
+   - Parse `.claude/metrics/baseline.env` safely using `while IFS='=' read -r key value` (NOT eval or source — security requirement)
+   - Run analyze-repo.sh twice: once with "7 days ago" (weekly) and once with no args (current totals)
+   - Parse outputs via temp file + while-read loop (NOT eval)
+   - Calculate cumulative deltas: CUM_COMMITS = current - baseline
+   - Output all weekly metrics (WEEK_*), repo state (BRANCH_COUNT, etc.), cumulative (CUM_*), and baseline reference
+   - Use `set -euo pipefail`, start with git repo check, clean up temp file with trap
+   - `chmod +x` after creation
 
    Add to .gitignore:
    ```bash
@@ -95,45 +53,20 @@ Establish initial baseline metrics for this repository by analyzing the entire g
    ```
 
 2. **Check if baseline already exists**:
-   ```bash
-   if [ -f ".claude/metrics/baseline.env" ]; then
-     echo "Existing baseline found:"
-     cat .claude/metrics/baseline.env
-   fi
-   ```
-   If a baseline exists, display it and ask the user if they want to overwrite. If they decline, stop here.
+   If `.claude/metrics/baseline.env` exists, display its contents and ask the user if they want to overwrite. If they decline, stop.
 
 3. **Generate baseline**:
    ```bash
    bash .claude/scripts/analyze-repo.sh > .claude/metrics/baseline.env
-   source .claude/metrics/baseline.env
    ```
+   Then read the file to get the values for display and CSV.
 
 4. **Save CSV with header row**:
    ```bash
-   echo "type,developer,timestamp,commits,prs,lines_added,lines_removed,contributors,files,commits_small,commits_medium,commits_large,median_commit_size,busiest_day,avg_hours_between_commits,file_types,branches,tags" > .claude/metrics/baseline.csv
-   echo "baseline,${USER:-unknown},$TIMESTAMP,$COMMITS,$PRS,$LINES_ADDED,$LINES_REMOVED,$CONTRIBUTORS,$FILES_CHANGED,$COMMITS_SMALL,$COMMITS_MEDIUM,$COMMITS_LARGE,$MEDIAN_COMMIT_SIZE,$BUSIEST_DAY_NAME,$AVG_HOURS_BETWEEN,\"$FILE_TYPES\",$BRANCH_COUNT,$TOTAL_TAGS" >> .claude/metrics/baseline.csv
+   echo "type,developer,timestamp,commits,prs,lines_added,lines_removed,contributors,files,commits_small,commits_medium,commits_large,median_commit_size,busiest_day,avg_hours_between,file_types,branches,tags" > .claude/metrics/baseline.csv
    ```
+   Then append the data row using values from baseline.env.
 
-5. **Display results** in this format:
-   ```
-   Baseline Established
-   ====================
+5. **Display results** showing all key metrics: commits, PRs, lines added/removed/net, contributors, files, commit size breakdown, busiest day, avg hours between commits, file types, branches, tags.
 
-   Repository Totals (All Time):
-     Commits:        <COMMITS>
-     PRs Merged:     <PRS>
-     Lines Added:    <LINES_ADDED>
-     Lines Removed:  <LINES_REMOVED>
-     Net Lines:      <LINES_ADDED - LINES_REMOVED>
-     Contributors:   <CONTRIBUTORS>
-     Files:          <FILES_CHANGED>
-
-   Saved to:
-     .claude/metrics/baseline.env
-     .claude/metrics/baseline.csv
-
-   Next steps:
-     Run /weekly-update each week to track changes
-     Email the CSV to your metrics team
-   ```
+6. Show next steps: run `/weekly-update` each week, email CSV to metrics team.

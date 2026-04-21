@@ -4,36 +4,36 @@ set -eu
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "ERROR: Not a git repository" >&2; exit 1; }
 
 SINCE="${1:-}"
-SINCE_FLAG=""
-if [ -n "$SINCE" ]; then
-  SINCE_FLAG="--since=$SINCE"
-fi
+
+git_log_since() {
+  if [ -n "$SINCE" ]; then
+    git log "--since=$SINCE" "$@" 2>/dev/null
+  else
+    git log "$@" 2>/dev/null
+  fi
+}
 
 # --- Core metrics ---
 
+COMMITS=$(git_log_since --no-merges --oneline | wc -l | tr -d ' ' || echo 0)
+PRS=$(git_log_since --merges --oneline | wc -l | tr -d ' ' || echo 0)
+
+STATS=$(git_log_since --numstat --format="" | \
+  awk '{if($1!="-") added+=$1; if($2!="-") removed+=$2} END {printf "%d|%d", added+0, removed+0}' || echo "0|0")
+LINES_ADDED=$(echo "$STATS" | cut -d'|' -f1)
+LINES_REMOVED=$(echo "$STATS" | cut -d'|' -f2)
+
+CONTRIBUTORS=$(git_log_since --format='%ae' | sort -u | wc -l | tr -d ' ' || echo 0)
+
 if [ -n "$SINCE" ]; then
-  COMMITS=$(git log --no-merges $SINCE_FLAG --oneline 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-  PRS=$(git log --merges $SINCE_FLAG --oneline 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-  STATS=$(git log $SINCE_FLAG --numstat --format="" 2>/dev/null | \
-    awk '{if($1!="-") added+=$1; if($2!="-") removed+=$2} END {printf "%d|%d", added+0, removed+0}' || echo "0|0")
-  LINES_ADDED=$(echo "$STATS" | cut -d'|' -f1)
-  LINES_REMOVED=$(echo "$STATS" | cut -d'|' -f2)
-  CONTRIBUTORS=$(git log $SINCE_FLAG --format='%ae' 2>/dev/null | sort -u | wc -l | tr -d ' ' || echo 0)
-  FILES_CHANGED=$(git log $SINCE_FLAG --name-only --format="" 2>/dev/null | sort -u | wc -l | tr -d ' ' || echo 0)
+  FILES_CHANGED=$(git_log_since --name-only --format="" | sort -u | wc -l | tr -d ' ' || echo 0)
 else
-  COMMITS=$(git log --no-merges --oneline 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-  PRS=$(git log --merges --oneline 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-  STATS=$(git log --numstat --format="" 2>/dev/null | \
-    awk '{if($1!="-") added+=$1; if($2!="-") removed+=$2} END {printf "%d|%d", added+0, removed+0}' || echo "0|0")
-  LINES_ADDED=$(echo "$STATS" | cut -d'|' -f1)
-  LINES_REMOVED=$(echo "$STATS" | cut -d'|' -f2)
-  CONTRIBUTORS=$(git log --format='%ae' 2>/dev/null | sort -u | wc -l | tr -d ' ' || echo 0)
   FILES_CHANGED=$(git ls-files 2>/dev/null | wc -l | tr -d ' ' || echo 0)
 fi
 
 # --- Commit size distribution ---
 
-COMMIT_SIZES=$(git log --no-merges $SINCE_FLAG --shortstat --format="" 2>/dev/null | \
+COMMIT_SIZES=$(git_log_since --no-merges --shortstat --format="" | \
   awk '/files? changed/ {
     ins=0; del=0
     for(i=1;i<=NF;i++) {
@@ -50,7 +50,7 @@ COMMITS_MEDIUM=$(echo "$COMMIT_SIZES" | cut -d'|' -f2)
 COMMITS_LARGE=$(echo "$COMMIT_SIZES" | cut -d'|' -f3)
 
 if [ "${COMMITS:-0}" -gt 0 ]; then
-  MEDIAN_COMMIT_SIZE=$(git log --no-merges $SINCE_FLAG --shortstat --format="" 2>/dev/null | \
+  MEDIAN_COMMIT_SIZE=$(git_log_since --no-merges --shortstat --format="" | \
     awk '/files? changed/ {
       ins=0; del=0
       for(i=1;i<=NF;i++) {
@@ -65,7 +65,7 @@ fi
 
 # --- Commit frequency pattern (day of week) ---
 
-FREQ_PATTERN=$(git log --no-merges $SINCE_FLAG --format='%ad' --date=format:'%u' 2>/dev/null | \
+FREQ_PATTERN=$(git_log_since --no-merges --format='%ad' --date=format:'%u' | \
   sort | uniq -c | sort -k2 -n | \
   awk '{days[$2]=$1} END {
     for(i=1;i<=7;i++) printf "%d%s", days[i]+0, (i<7?"|":"")
@@ -78,7 +78,7 @@ BUSIEST_DAY_NAME=$(echo "$DAY_NAMES" | cut -d'|' -f"$BUSIEST_DAY")
 # --- Time between commits (avg hours) ---
 
 if [ "${COMMITS:-0}" -gt 1 ]; then
-  AVG_HOURS_BETWEEN=$(git log --no-merges $SINCE_FLAG --format='%at' 2>/dev/null | sort -n | \
+  AVG_HOURS_BETWEEN=$(git_log_since --no-merges --format='%at' | sort -n | \
     awk 'NR>1 {sum+=($1-prev); count++} {prev=$1} END {if(count>0) printf "%.1f", sum/count/3600; else print "0"}' || echo 0)
 else
   AVG_HOURS_BETWEEN=0
@@ -87,8 +87,7 @@ fi
 # --- First-time contributors (weekly mode only) ---
 
 if [ -n "$SINCE" ]; then
-  ALL_TIME_AUTHORS=$(git log --format='%ae' 2>/dev/null | sort -u)
-  PERIOD_AUTHORS=$(git log $SINCE_FLAG --format='%ae' 2>/dev/null | sort -u)
+  PERIOD_AUTHORS=$(git_log_since --format='%ae' | sort -u)
   BEFORE_AUTHORS=$(git log --until="$SINCE" --format='%ae' 2>/dev/null | sort -u)
   if [ -n "$PERIOD_AUTHORS" ] && [ -n "$BEFORE_AUTHORS" ]; then
     FIRST_TIME_CONTRIBUTORS=$(comm -23 <(echo "$PERIOD_AUTHORS") <(echo "$BEFORE_AUTHORS") | wc -l | tr -d ' ' || echo 0)
@@ -104,7 +103,7 @@ fi
 # --- File type breakdown (top 5 extensions) ---
 
 if [ -n "$SINCE" ]; then
-  FILE_TYPES=$(git log $SINCE_FLAG --name-only --format="" 2>/dev/null | sort -u | \
+  FILE_TYPES=$(git_log_since --name-only --format="" | sort -u | \
     awk -F. 'NF>1 {ext=$NF; counts[ext]++} NF==1 {counts["(none)"]++}
     END {for(e in counts) print counts[e], e}' | sort -rn | head -5 | \
     awk '{printf "%s:%d%s", $2, $1, (NR<5?"|":"")}' || echo "")
@@ -117,32 +116,27 @@ fi
 
 # --- Branch count and newest 3 branches ---
 
-BRANCH_COUNT=$(git branch -r 2>/dev/null | grep -v HEAD | wc -l | tr -d ' ' || echo 0)
+BRANCH_COUNT=$(git branch -r 2>/dev/null | grep -cv HEAD || echo 0)
 LOCAL_BRANCH_COUNT=$(git branch 2>/dev/null | wc -l | tr -d ' ' || echo 0)
-NEWEST_BRANCHES=$(git branch -a --sort=-committerdate --format='%(refname:short)' 2>/dev/null | head -3 | tr '\n' '|' | sed 's/|$//' || echo "")
+NEWEST_BRANCHES=$(git branch -a --sort=-committerdate --format='%(refname:short)' 2>/dev/null | head -3 | tr '\n' ',' | sed 's/,$//' || echo "")
 
 # --- Tag/release frequency ---
 
 TOTAL_TAGS=$(git tag 2>/dev/null | wc -l | tr -d ' ' || echo 0)
 if [ -n "$SINCE" ]; then
+  FIRST_COMMIT_TS=$(git_log_since -1 --format='%at' || echo 0)
   RECENT_TAGS=$(git tag --sort=-creatordate --format='%(creatordate:unix)' 2>/dev/null | \
-    awk -v cutoff="$(git log -1 $SINCE_FLAG --format='%at' 2>/dev/null || echo 0)" \
-    '$1 >= cutoff {count++} END {print count+0}' || echo 0)
+    awk -v cutoff="$FIRST_COMMIT_TS" '$1 >= cutoff {count++} END {print count+0}' || echo 0)
 else
   RECENT_TAGS="$TOTAL_TAGS"
 fi
 
 # --- Merge conflict indicators ---
 
-if [ -n "$SINCE" ]; then
-  MERGE_COMMITS_WITH_CHANGES=$(git log --merges $SINCE_FLAG --shortstat --format="" 2>/dev/null | \
-    grep -c "files\? changed" || echo 0)
-else
-  MERGE_COMMITS_WITH_CHANGES=$(git log --merges --shortstat --format="" 2>/dev/null | \
-    grep -c "files\? changed" || echo 0)
-fi
+MERGE_COMMITS_WITH_CHANGES=$(git_log_since --merges --shortstat --format="" | \
+  grep -c "files\? changed" || echo 0)
 if [ "${PRS:-0}" -gt 0 ]; then
-  CONFLICT_RATIO=$(awk "BEGIN {printf \"%.0f\", ($MERGE_COMMITS_WITH_CHANGES / $PRS) * 100}" || echo 0)
+  CONFLICT_RATIO=$(awk "BEGIN {printf \"%.0f\", (${MERGE_COMMITS_WITH_CHANGES:-0} / ${PRS:-1}) * 100}" || echo 0)
 else
   CONFLICT_RATIO=0
 fi

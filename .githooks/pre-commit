@@ -1,0 +1,17 @@
+#!/bin/bash
+# Pre-commit hook: run shellcheck on staged .sh files
+
+STAGED_SH=$(git diff --cached --name-only --diff-filter=ACM | grep '\.sh$' || true)
+
+if [ -z "$STAGED_SH" ]; then
+  exit 0
+fi
+
+if ! command -v shellcheck &>/dev/null; then
+  echo "WARNING: shellcheck not installed, skipping lint"
+  echo "Install: brew install shellcheck (macOS) or apt install shellcheck (Ubuntu)"
+  exit 0
+fi
+
+echo "Running shellcheck on staged .sh files..."
+echo "$STAGED_SH" | xargs shellcheck

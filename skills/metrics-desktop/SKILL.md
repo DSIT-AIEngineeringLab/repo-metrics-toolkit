@@ -23,7 +23,11 @@ Copies all metrics from this repo to a clean, named folder on your Desktop. Read
    ```bash
    REPO_NAME=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
    DATE=$(date +%Y-%m-%d)
-   EXPORT_DIR="$HOME/Desktop/metrics-${REPO_NAME}-${DATE}"
+   if [ -d "$HOME/Desktop" ]; then
+     EXPORT_DIR="$HOME/Desktop/metrics-${REPO_NAME}-${DATE}"
+   else
+     EXPORT_DIR="$HOME/metrics-${REPO_NAME}-${DATE}"
+   fi
    mkdir -p "$EXPORT_DIR"
    ```
 

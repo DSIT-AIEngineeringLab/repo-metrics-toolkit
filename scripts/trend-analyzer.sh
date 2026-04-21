@@ -11,7 +11,7 @@ if [ ! -d "$HISTORY_DIR" ]; then
   exit 0
 fi
 
-CSV_FILES=$(ls "$HISTORY_DIR"/weekly-*.csv 2>/dev/null | sort || true)
+CSV_FILES=$(find "$HISTORY_DIR" -maxdepth 1 -name 'weekly-*.csv' 2>/dev/null | sort || true)
 FILE_COUNT=$(echo "$CSV_FILES" | grep -c . 2>/dev/null || echo 0)
 
 if [ "$FILE_COUNT" -lt 1 ]; then
@@ -25,10 +25,6 @@ echo "TREND_WEEKS=$FILE_COUNT"
 COMMITS_SERIES=""
 LINES_SERIES=""
 CONTRIBS_SERIES=""
-PREV_COMMITS=""
-PREV_LINES=""
-PREV_CONTRIBS=""
-
 while IFS= read -r csvfile; do
   [ -z "$csvfile" ] && continue
   DATA=$(tail -1 "$csvfile" 2>/dev/null || true)
@@ -44,9 +40,6 @@ while IFS= read -r csvfile; do
   LINES_SERIES="${LINES_SERIES}${LINES_SERIES:+ }$L"
   CONTRIBS_SERIES="${CONTRIBS_SERIES}${CONTRIBS_SERIES:+ }$B"
 
-  PREV_COMMITS="$C"
-  PREV_LINES="$L"
-  PREV_CONTRIBS="$B"
 done <<< "$CSV_FILES"
 
 sparkline() {
@@ -77,7 +70,8 @@ sparkline() {
 
 direction() {
   local series="$1"
-  local vals=($series)
+  local -a vals
+  read -ra vals <<< "$series"
   local count=${#vals[@]}
   if [ "$count" -lt 2 ]; then echo "flat"; return; fi
   local last=${vals[$((count-1))]}
@@ -89,7 +83,8 @@ direction() {
 
 change() {
   local series="$1"
-  local vals=($series)
+  local -a vals
+  read -ra vals <<< "$series"
   local count=${#vals[@]}
   if [ "$count" -lt 2 ]; then echo "0"; return; fi
   local last=${vals[$((count-1))]}

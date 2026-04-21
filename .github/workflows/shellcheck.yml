@@ -1,0 +1,21 @@
+name: ShellCheck
+on:
+  push:
+    paths:
+      - '**/*.sh'
+  pull_request:
+    paths:
+      - '**/*.sh'
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck v0.11.0
+        run: |
+          wget -qO- "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz" | tar -xJf -
+          sudo cp shellcheck-v0.11.0/shellcheck /usr/local/bin/
+          shellcheck --version
+      - name: Lint scripts
+        run: shellcheck scripts/*.sh hooks/*.sh

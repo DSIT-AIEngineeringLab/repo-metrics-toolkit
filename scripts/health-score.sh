@@ -43,7 +43,7 @@ else
 fi
 
 HIGH_CHURN_FILES=$(git log --since="30 days ago" --name-only --format="" 2>/dev/null | \
-  sort | uniq -c | sort -rn | awk '$1 >= 3 {count++} END {print count+0}')
+  sort | uniq -c | sort -rn | awk '$1 >= 3 {count++} END {print count+0}' || echo 0)
 TOTAL_CHANGED_FILES=$(git log --since="30 days ago" --name-only --format="" 2>/dev/null | \
   sort -u | grep -c . || echo 0)
 
