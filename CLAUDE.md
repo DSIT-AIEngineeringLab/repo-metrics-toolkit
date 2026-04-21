@@ -4,58 +4,54 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A distributable metrics toolkit for Claude Code. Users install skills globally, then run `/baseline` and `/weekly-update` in any git repo to track activity. Only requires git + bash. Zero network calls, zero external dependencies.
+A distributable metrics toolkit for Claude Code. Users install skills globally via `/metrics-install`, then run `/baseline` and `/weekly-update` in any git repo. Only requires git + bash. Zero network calls, zero external dependencies. All git commands are read-only.
 
 ## Architecture
 
-Three layers, each in its own directory:
+Three layers:
 
-- **`skills/`** — 8 SKILL.md files that users invoke as `/commands`. These are the interface. They self-bootstrap scripts on first run.
-- **`scripts/`** — 4 bash scripts that do the actual git analysis. Skills embed these as heredocs and write them to `.claude/scripts/` in the target project on first invocation.
-- **`hooks/`** — 3 optional bash hooks for background activity tracking. Installed per-project via `/metrics-setup`.
+- **`skills/`** — 9 SKILL.md files invoked as `/commands`. Self-bootstrap scripts on first run.
+- **`scripts/`** — 4 bash scripts doing git analysis. Output key=value pairs (shell-sourceable).
+- **`hooks/`** — 3 optional bash hooks for background activity tracking.
+
+### Key design decisions
+
+- **Fast baseline**: uses `git rev-list --count` (instant) not full numstat scan. Heavy analysis only runs in weekly windowed mode.
+- **No jq**: all JSON via heredoc/printf, baseline stored as `.env` (shell-sourceable), CSV via echo. No JSON parsing anywhere.
+- **Safe by design**: every git command is read-only. Scripts detect rebase/merge/cherry-pick in progress and warn. Only writes to `.claude/` directory.
+- **Unified CSV schema**: baseline and weekly share identical 23-column headers so they stack for `/metrics-export`.
 
 ### Data flow
 
 ```
-/baseline → analyze-repo.sh → baseline.env + baseline.csv
-/weekly-update → compare-baseline.sh → weekly-YYYY-MM-DD.csv + .json
-/metrics-report → trend-analyzer.sh → report-YYYY-MM-DD.md (sparklines)
-/metrics-health → health-score.sh → health-YYYY-MM-DD.json (0-100 score)
+/baseline       → analyze-repo.sh (no args, fast)  → baseline.env + baseline.csv
+/weekly-update  → compare-baseline.sh (7 day window) → weekly-YYYY-MM-DD.csv + .json
+/metrics-report → trend-analyzer.sh (reads history/) → report-YYYY-MM-DD.md
+/metrics-health → health-score.sh (4-week windows)  → health-YYYY-MM-DD.json
 ```
 
-### Self-bootstrap pattern
+### Script inter-dependencies
 
-When `/baseline` runs in a new repo, it checks for `.claude/scripts/analyze-repo.sh`. If missing, it creates `.claude/scripts/` and `.claude/metrics/`, writes all core scripts from heredocs embedded in the SKILL.md, and adds `.claude/metrics/` to `.gitignore`. Other skills follow the same pattern for their dependencies.
+`compare-baseline.sh` calls `analyze-repo.sh` twice (weekly + current totals) and parses baseline.env. It uses temp files + `while IFS='=' read` for safe parsing (no eval, no source of untrusted data).
 
-### Storage format
+## Constitution
 
-Baseline is stored as a shell-sourceable `.env` file (not JSON) so scripts can `source` it directly without jq. CSV output uses `echo`/`printf`. Weekly JSON is generated via heredoc. No JSON parsing anywhere.
-
-## Constitution (non-negotiable)
-
-Defined in `.specify/memory/constitution.md`. Key rules:
-
-1. **Only git log metadata** — never file contents, commit messages, author names, or file paths
-2. **Zero network calls** — everything local
-3. **Only .claude/ directory** — never modify existing project files (except additive .gitignore append)
-4. **Git + bash only** — no jq, no python, no node, no compiled binaries
-5. **All hooks opt-in** with `DISABLE_ACTIVITY_LOG=1` kill switch
+Defined in `.specify/memory/constitution.md`. Non-negotiable rules: only git log metadata, zero network calls, git + bash only, all hooks opt-in, only `.claude/` directory.
 
 ## Testing
 
-No automated test suite. Validate manually:
-
 ```bash
-bash scripts/analyze-repo.sh                    # full history, outputs key=value
-bash scripts/analyze-repo.sh "7 days ago"       # windowed mode
-bash scripts/health-score.sh                    # health score 0-100
+shellcheck scripts/*.sh hooks/*.sh       # lint (must pass clean)
+bash scripts/analyze-repo.sh             # baseline mode (22 key=value fields)
+bash scripts/analyze-repo.sh "7 days ago" # windowed mode
+bash scripts/health-score.sh             # health score 0-100
 ```
 
-Test edge case: empty repo (should output all zeros, no errors).
+Edge cases: empty repo (all zeros), binary files (skipped in numstat), repos with 100k+ commits (fast baseline).
 
 ## Spec artifacts
 
-Design docs live in `specs/001-metrics-toolkit/`: spec.md, plan.md, tasks.md, data-model.md, research.md, contracts/, quickstart.md. The plan.md has the full project structure and skills overview.
+Design docs in `specs/001-metrics-toolkit/`: spec.md, plan.md, tasks.md, data-model.md, research.md, contracts/, quickstart.md.
 
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,

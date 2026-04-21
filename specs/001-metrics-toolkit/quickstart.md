@@ -9,51 +9,44 @@ That's it. No jq, no python, no node.
 
 ## Install (30 seconds)
 
-**Option A — Ask Claude to install it:**
+From the toolkit repo in Claude Code:
 ```
-clone github.com/org/claude-metrics-toolkit and install the skills globally
+/metrics-install
 ```
-
-**Option B — Manual:**
+Or manually:
 ```bash
-git clone github.com/org/claude-metrics-toolkit /tmp/metrics-toolkit
-cp -r /tmp/metrics-toolkit/skills/* ~/.claude/skills/
+cp -r skills/* ~/.claude/skills/
 ```
 
-## Use
-
-### Establish baseline (once per repo)
+## Establish baseline (once per repo)
 ```
 /baseline
 ```
-Creates `.claude/metrics/baseline.env` and `.claude/metrics/baseline.csv`
+Takes < 1 second. Snapshots current repo state without scanning full history.
 
-### Weekly updates
+## Weekly updates
 ```
 /weekly-update
 ```
-Creates `.claude/metrics/weekly-YYYY-MM-DD.csv` — email this to your metrics team.
+Scans last 7 days only. Outputs CSV to `.claude/metrics/weekly-YYYY-MM-DD.csv`.
 
-### Advanced commands
+## Advanced
 ```
-/metrics-report     # Formatted markdown summary with trends
-/metrics-health     # Repo health score (0-100)
-/metrics-compare    # Compare time periods or branches
-/metrics-export     # Consolidated export of all history
+/metrics-report     # markdown summary with trend sparklines
+/metrics-health     # repo health score (0-100)
+/metrics-compare    # compare time periods or branches
+/metrics-export     # consolidated export of all history
+/metrics-desktop    # copy metrics to ~/Desktop for sharing
+/metrics-setup      # install optional activity hooks
 ```
 
-### Optional: activity hooks
-```
-/metrics-setup
-```
-Installs hooks that track Claude Code tool usage, test runs, and sessions. Data enriches weekly reports.
+## Safety
+
+All git commands are read-only. Safe to run on your active working copy. Only writes to `.claude/` directory.
 
 ## Uninstall
 
 ```bash
-# Remove global skills
-rm -rf ~/.claude/skills/{baseline,weekly-update,metrics-report,metrics-health,metrics-compare,metrics-export,metrics-setup}
-
-# Remove per-project data
+rm -rf ~/.claude/skills/{baseline,weekly-update,metrics-report,metrics-health,metrics-compare,metrics-export,metrics-setup,metrics-desktop}
 rm -rf .claude/metrics/ .claude/scripts/ .claude/hooks/
 ```
