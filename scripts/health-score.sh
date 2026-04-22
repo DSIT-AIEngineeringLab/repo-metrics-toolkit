@@ -61,7 +61,7 @@ if [ "$TOTAL_CHANGED_FILES" -gt 0 ]; then
   CHURN_SCORE=$((100 - CHURN_RATIO))
   if [ "$CHURN_SCORE" -lt 0 ]; then CHURN_SCORE=0; fi
 else
-  CHURN_SCORE=50
+  CHURN_SCORE=0
 fi
 
 prs_in_window() {

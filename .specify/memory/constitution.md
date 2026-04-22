@@ -32,7 +32,7 @@ The toolkit MUST NEVER access:
 - Individual author names (only aggregate counts)
 - File paths or directory names
 - Uncommitted or staged changes
-- Environment variables beyond USER
+- Environment variables beyond $USER (local Unix username, stored in CSVs as the `developer` column)
 
 **Rationale**: Developers trust the toolkit because it cannot
 exfiltrate intellectual property. This is a hard constraint
@@ -154,6 +154,12 @@ Optional hook data (opt-in only):
 | Tool usage | PostToolUse hook | Timestamp + tool name only |
 | Test runs | PostToolUse hook | Timestamp + "test" label only |
 | Sessions | Session hooks | Timestamp + start/end label only |
+
+Additionally, the `$USER` environment variable (local Unix username)
+is stored in CSV output as the `developer` column. This is the only
+personally-identifying value persisted to output files. Git author
+emails are used for counting unique contributors but are never
+written to baseline.env, CSV, or JSON output.
 
 Anything not in these tables MUST NOT be collected.
 

@@ -20,20 +20,38 @@ Consolidate all baseline and weekly CSV files into a single export for archival 
 
    If no files found, tell user to run `/baseline` and `/weekly-update` first.
 
-2. **Build consolidated CSV**: Both baseline and weekly CSVs now use the same unified schema (report_type,date,developer,...,total_tags — 23 columns). Simply concatenate them:
+2. **Build consolidated CSV**: Baseline CSVs have 23 columns. Weekly CSVs may have 26 columns if hooks added `tool_uses,test_runs,sessions`. Use the widest header so all rows align, padding shorter rows with empty values:
    ```bash
    DATE=$(date +%Y-%m-%d)
    OUTPUT=".claude/metrics/export-$DATE.csv"
 
-   # Write header (same as both baseline and weekly CSVs)
-   head -1 "$BASELINE_CSV" > "$OUTPUT"
-
-   # Add baseline data row
-   tail -1 "$BASELINE_CSV" >> "$OUTPUT"
-
-   # Add all weekly data rows (skip headers)
+   # Find the widest header (weekly CSVs may have hook columns)
+   WIDEST_HEADER=$(head -1 "$BASELINE_CSV")
+   WIDEST_COLS=$(echo "$WIDEST_HEADER" | awk -F',' '{print NF}')
    for csv in $(ls .claude/metrics/weekly-*.csv 2>/dev/null | sort); do
-     tail -1 "$csv" >> "$OUTPUT"
+     H=$(head -1 "$csv")
+     COLS=$(echo "$H" | awk -F',' '{print NF}')
+     if [ "$COLS" -gt "$WIDEST_COLS" ]; then
+       WIDEST_HEADER="$H"
+       WIDEST_COLS="$COLS"
+     fi
+   done
+   echo "$WIDEST_HEADER" > "$OUTPUT"
+
+   # Add baseline data row, padding with empty columns if needed
+   BASELINE_DATA=$(tail -1 "$BASELINE_CSV")
+   BASELINE_COLS=$(echo "$BASELINE_DATA" | awk -F',' '{print NF}')
+   PAD=""
+   for i in $(seq 1 $((WIDEST_COLS - BASELINE_COLS))); do PAD="$PAD,"; done
+   echo "${BASELINE_DATA}${PAD}" >> "$OUTPUT"
+
+   # Add all weekly data rows (skip headers), padding if needed
+   for csv in $(ls .claude/metrics/weekly-*.csv 2>/dev/null | sort); do
+     ROW=$(tail -1 "$csv")
+     ROW_COLS=$(echo "$ROW" | awk -F',' '{print NF}')
+     PAD=""
+     for i in $(seq 1 $((WIDEST_COLS - ROW_COLS))); do PAD="$PAD,"; done
+     echo "${ROW}${PAD}" >> "$OUTPUT"
    done
    ```
 

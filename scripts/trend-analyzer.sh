@@ -23,6 +23,51 @@ fi
 echo "TREND_AVAILABLE=1"
 echo "TREND_WEEKS=$FILE_COUNT"
 
+# RFC 4180-aware CSV field extractor: handles double-quoted fields containing commas
+csv_field() {
+  local line="$1" target="$2"
+  echo "$line" | awk -v col="$target" '
+    {
+      n=length($0); i=1; field=1
+      while (i <= n && field < col) {
+        c = substr($0,i,1)
+        if (c == "\"") {
+          i++
+          while (i <= n && substr($0,i,1) != "\"") i++
+          i++
+        } else if (c == ",") {
+          field++
+          i++
+        } else {
+          i++
+        }
+      }
+      val = ""
+      inquote = 0
+      while (i <= n) {
+        c = substr($0,i,1)
+        if (!inquote && c == ",") break
+        if (c == "\"") { inquote = !inquote; i++; continue }
+        val = val c
+        i++
+      }
+      print val
+    }'
+}
+
+# Validate header of first CSV to catch schema drift
+FIRST_CSV=$(echo "$CSV_FILES" | head -1)
+if [ -n "$FIRST_CSV" ]; then
+  HEADER=$(head -1 "$FIRST_CSV" 2>/dev/null || true)
+  H4=$(echo "$HEADER" | awk -F',' '{print $4}')
+  H6=$(echo "$HEADER" | awk -F',' '{print $6}')
+  H9=$(echo "$HEADER" | awk -F',' '{print $9}')
+  if [ "$H4" != "commits" ] || [ "$H6" != "lines_added" ] || [ "$H9" != "contributors" ]; then
+    echo "WARNING: CSV header schema mismatch — expected commits at col 4, lines_added at col 6, contributors at col 9" >&2
+    echo "WARNING: Got '$H4' at col 4, '$H6' at col 6, '$H9' at col 9" >&2
+  fi
+fi
+
 COMMITS_SERIES=""
 LINES_SERIES=""
 CONTRIBS_SERIES=""
@@ -31,9 +76,9 @@ while IFS= read -r csvfile; do
   DATA=$(tail -1 "$csvfile" 2>/dev/null || true)
   [ -z "$DATA" ] && continue
 
-  C=$(echo "$DATA" | awk -F',' '{print $3}')
-  L=$(echo "$DATA" | awk -F',' '{print $5}')
-  B=$(echo "$DATA" | awk -F',' '{print $8}')
+  C=$(csv_field "$DATA" 4)
+  L=$(csv_field "$DATA" 6)
+  B=$(csv_field "$DATA" 9)
 
   C=${C:-0}; L=${L:-0}; B=${B:-0}
 
