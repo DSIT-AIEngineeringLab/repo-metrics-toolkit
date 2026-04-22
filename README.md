@@ -102,3 +102,5 @@ contributors,files,commits_small,commits_medium,commits_large,median_commit_size
 busiest_day,avg_hours_between,first_time_contributors,file_types,recent_tags,
 conflict_ratio,branches,local_branches,total_tags
 ```
+
+If activity hooks are installed (`/metrics-setup`), weekly CSVs append 3 extra columns: `tool_uses,test_runs,sessions`. The `/metrics-export` command handles mixed column counts automatically.
