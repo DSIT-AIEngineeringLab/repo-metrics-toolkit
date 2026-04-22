@@ -178,12 +178,12 @@ Anything not in these tables MUST NOT be collected.
 
 ### For Toolkit Users
 
-1. Install skills globally: copy to `~/.claude/skills/` or run `/metrics-install`
+1. Install skills globally: copy to `~/.claude/skills/` or run `/dsit-metrics-install`
 2. Run `/baseline` once per repo (self-bootstraps everything)
-3. Run `/weekly-update` weekly (or as needed)
+3. Run `/dsit-metrics-weekly-update` weekly (or as needed)
 4. Manually submit CSV files through approved channels
-5. Optionally run `/metrics-setup` to install activity hooks
-6. Use `/metrics-report`, `/metrics-health`, `/metrics-compare`, `/metrics-export` for deeper analysis
+5. Optionally run `/dsit-metrics-setup` to install activity hooks
+6. Use `/dsit-metrics-report`, `/dsit-metrics-health`, `/dsit-metrics-compare`, `/dsit-metrics-export` for deeper analysis
 
 ## Governance
 

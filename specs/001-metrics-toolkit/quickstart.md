@@ -11,7 +11,7 @@ That's it. No jq, no python, no node.
 
 From the toolkit repo in Claude Code:
 ```
-/metrics-install
+/dsit-metrics-install
 ```
 Or manually:
 ```bash
@@ -26,18 +26,18 @@ Takes < 1 second. Snapshots current repo state without scanning full history.
 
 ## Weekly updates
 ```
-/weekly-update
+/dsit-metrics-weekly-update
 ```
 Scans last 7 days only. Outputs CSV to `.claude/metrics/weekly-YYYY-MM-DD.csv`.
 
 ## Advanced
 ```
-/metrics-report     # markdown summary with trend sparklines
-/metrics-health     # repo health score (0-100)
-/metrics-compare    # compare time periods or branches
-/metrics-export     # consolidated export of all history
-/metrics-desktop    # copy metrics to ~/Desktop for sharing
-/metrics-setup      # install optional activity hooks
+/dsit-metrics-report     # markdown summary with trend sparklines
+/dsit-metrics-health     # repo health score (0-100)
+/dsit-metrics-compare    # compare time periods or branches
+/dsit-metrics-export     # consolidated export of all history
+/dsit-metrics-desktop    # copy metrics to ~/Desktop for sharing
+/dsit-metrics-setup      # install optional activity hooks
 ```
 
 ## Safety
@@ -48,5 +48,5 @@ All git commands are read-only. Safe to run on your active working copy. Only wr
 
 ```bash
 rm -rf ~/.claude/skills/{baseline,weekly-update,metrics-install,metrics-report,metrics-health,metrics-compare,metrics-export,metrics-setup,metrics-desktop}
-rm -rf .claude/metrics/ .claude/scripts/ .claude/hooks/
+rm -rf .claude/metrics/ .claude/metrics/bin/ .claude/hooks/
 ```

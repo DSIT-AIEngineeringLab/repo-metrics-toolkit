@@ -1,5 +1,5 @@
 ---
-name: metrics-report
+name: dsit-metrics-report
 description: Generate a formatted markdown metrics report with trend sparklines and week-over-week comparisons.
 when_to_use: When a developer wants a rich summary of repo activity with visual trends and an executive overview.
 user-invocable: true
@@ -12,27 +12,27 @@ Generate a rich markdown report with executive summary, this week's metrics, tre
 
 ## Instructions
 
-1. **Check prerequisites and self-bootstrap**: Verify `.claude/metrics/baseline.env` exists. If not, tell user to run `/baseline` first and stop.
+1. **Check prerequisites and self-bootstrap**: Verify `.claude/metrics/baseline.env` exists. If not, tell user to run `/dsit-metrics-baseline` first and stop.
 
-   If `.claude/scripts/analyze-repo.sh` does not exist, run the full bootstrap from the `/baseline` skill (create dirs, write analyze-repo.sh and compare-baseline.sh, chmod +x, update .gitignore).
+   If `.claude/metrics/bin/analyze-repo.sh` does not exist, run the full bootstrap from the `/dsit-metrics-baseline` skill (create dirs, write analyze-repo.sh and compare-baseline.sh, chmod +x, update .gitignore).
 
-2. **Self-bootstrap trend-analyzer.sh if missing**: If `.claude/scripts/trend-analyzer.sh` does not exist, create it by running:
+2. **Self-bootstrap trend-analyzer.sh if missing**: If `.claude/metrics/bin/trend-analyzer.sh` does not exist, create it by running:
    ```bash
-   cat > .claude/scripts/trend-analyzer.sh << 'SCRIPTEOF'
+   cat > .claude/metrics/bin/trend-analyzer.sh << 'SCRIPTEOF'
    <paste the entire contents of scripts/trend-analyzer.sh here>
    SCRIPTEOF
-   chmod +x .claude/scripts/trend-analyzer.sh
+   chmod +x .claude/metrics/bin/trend-analyzer.sh
    ```
    The script reads `.claude/metrics/history/weekly-*.csv` files, extracts per-week values, computes sparklines using Unicode block characters, and outputs direction/change for each metric as key=value pairs.
 
 3. **Gather current data**:
    ```bash
-   eval "$(bash .claude/scripts/compare-baseline.sh)"
+   eval "$(bash .claude/metrics/bin/compare-baseline.sh)"
    ```
 
 4. **Gather trend data**:
    ```bash
-   eval "$(bash .claude/scripts/trend-analyzer.sh)"
+   eval "$(bash .claude/metrics/bin/trend-analyzer.sh)"
    ```
 
 5. **Check for hook data**:
@@ -77,7 +77,7 @@ Generate a rich markdown report with executive summary, this week's metrics, tre
    - Net Lines: <CUM_LINES_NET>
    ```
 
-   If trend data is not available (TREND_AVAILABLE=0), skip the Trends section and note "Run /weekly-update over multiple weeks to see trends."
+   If trend data is not available (TREND_AVAILABLE=0), skip the Trends section and note "Run /dsit-metrics-weekly-update over multiple weeks to see trends."
 
    If hook data exists (any count > 0), add:
    ```markdown

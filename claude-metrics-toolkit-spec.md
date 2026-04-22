@@ -15,8 +15,8 @@ Each developer establishes a **baseline** of their repo metrics, then generates 
 
 ```
 Week 0: Install toolkit → Run /baseline → Baseline established
-Week 1: Run /weekly-update → CSV shows changes → Email CSV to metrics team
-Week 2: Run /weekly-update → CSV shows changes → Email CSV to metrics team
+Week 1: Run /dsit-metrics-weekly-update → CSV shows changes → Email CSV to metrics team
+Week 2: Run /dsit-metrics-weekly-update → CSV shows changes → Email CSV to metrics team
 ...
 ```
 
@@ -48,7 +48,7 @@ claude
 /baseline
 
 # 3. Each week, generate update
-/weekly-update
+/dsit-metrics-weekly-update
 
 # 4. Email the CSV
 # Attachment: .claude/metrics/weekly-2026-04-21.csv
@@ -78,7 +78,7 @@ claude
 
 ### Script 1: Repo Analyzer
 
-**File:** `.claude/scripts/analyze-repo.sh`
+**File:** `.claude/metrics/bin/analyze-repo.sh`
 
 ```bash
 #!/bin/bash
@@ -132,23 +132,23 @@ EOF
 
 **Make executable:**
 ```bash
-chmod +x .claude/scripts/analyze-repo.sh
+chmod +x .claude/metrics/bin/analyze-repo.sh
 ```
 
 **Test:**
 ```bash
 # Baseline (all time)
-.claude/scripts/analyze-repo.sh
+.claude/metrics/bin/analyze-repo.sh
 
 # Weekly (last 7 days)
-.claude/scripts/analyze-repo.sh "7 days ago"
+.claude/metrics/bin/analyze-repo.sh "7 days ago"
 ```
 
 ---
 
 ### Script 2: Delta Calculator
 
-**File:** `.claude/scripts/compare-baseline.sh`
+**File:** `.claude/metrics/bin/compare-baseline.sh`
 
 ```bash
 #!/bin/bash
@@ -168,7 +168,7 @@ fi
 BASELINE=$(cat .claude/metrics/baseline.json)
 
 # Get current week's activity (last 7 days)
-WEEKLY=$(bash .claude/scripts/analyze-repo.sh "7 days ago")
+WEEKLY=$(bash .claude/metrics/bin/analyze-repo.sh "7 days ago")
 
 # Extract values
 BASELINE_COMMITS=$(echo "$BASELINE" | jq -r '.commits')
@@ -184,7 +184,7 @@ WEEK_CONTRIBUTORS=$(echo "$WEEKLY" | jq -r '.contributors')
 WEEK_FILES=$(echo "$WEEKLY" | jq -r '.files_changed')
 
 # Get current totals
-CURRENT=$(bash .claude/scripts/analyze-repo.sh)
+CURRENT=$(bash .claude/metrics/bin/analyze-repo.sh)
 CURRENT_COMMITS=$(echo "$CURRENT" | jq -r '.commits')
 CURRENT_PRS=$(echo "$CURRENT" | jq -r '.prs_merged')
 CURRENT_LINES=$(echo "$CURRENT" | jq -r '(.lines_added - .lines_removed)')
@@ -227,14 +227,14 @@ EOF
 
 **Make executable:**
 ```bash
-chmod +x .claude/scripts/compare-baseline.sh
+chmod +x .claude/metrics/bin/compare-baseline.sh
 ```
 
 ---
 
 ### Skill 1: Baseline Generator
 
-**File:** `.claude/skills/baseline/SKILL.md`
+**File:** `.claude/skills/dsit-metrics-baseline/SKILL.md`
 
 ```markdown
 ---
@@ -271,7 +271,7 @@ Establish initial baseline metrics for this repository. Run once per repo.
 
 2. **Generate baseline**
    ```bash
-   BASELINE=$(bash .claude/scripts/analyze-repo.sh)
+   BASELINE=$(bash .claude/metrics/bin/analyze-repo.sh)
    ```
 
 3. **Save baseline**
@@ -294,7 +294,7 @@ Establish initial baseline metrics for this repository. Run once per repo.
    Baseline saved to: .claude/metrics/baseline.json
    
    Next steps:
-     - Each week, run /weekly-update to see changes
+     - Each week, run /dsit-metrics-weekly-update to see changes
      - Email weekly CSV to: metrics@your-org.gov
    ```
 
@@ -314,7 +314,7 @@ User: /baseline
 Claude: [analyzes entire repo history, saves baseline]
   
   ✓ Baseline established with 1,245 commits
-  Run /weekly-update each week to track changes.
+  Run /dsit-metrics-weekly-update each week to track changes.
 ```
 ```
 
@@ -322,7 +322,7 @@ Claude: [analyzes entire repo history, saves baseline]
 
 ### Skill 2: Weekly Update Generator
 
-**File:** `.claude/skills/weekly-update/SKILL.md`
+**File:** `.claude/skills/dsit-metrics-weekly-update/SKILL.md`
 
 ```markdown
 ---
@@ -349,7 +349,7 @@ Generate a report showing this week's activity and cumulative changes since base
 
 2. **Generate update report**
    ```bash
-   UPDATE=$(bash .claude/scripts/compare-baseline.sh)
+   UPDATE=$(bash .claude/metrics/bin/compare-baseline.sh)
    ```
 
 3. **Display formatted results**
@@ -413,7 +413,7 @@ Generate a report showing this week's activity and cumulative changes since base
 ## Example Usage
 
 ```
-User: /weekly-update
+User: /dsit-metrics-weekly-update
 Claude: [generates report for past 7 days]
   
   ✓ This week: 8 commits, 2 PRs, +186 lines
@@ -480,7 +480,7 @@ mkdir -p .claude/skills/{baseline,weekly-update}
 
 # Install scripts
 echo "Installing scripts..."
-cat > .claude/scripts/analyze-repo.sh <<'SCRIPT1'
+cat > .claude/metrics/bin/analyze-repo.sh <<'SCRIPT1'
 #!/bin/bash
 # Analyze current repo state
 set -euo pipefail
@@ -518,7 +518,7 @@ cat <<EOF
 EOF
 SCRIPT1
 
-cat > .claude/scripts/compare-baseline.sh <<'SCRIPT2'
+cat > .claude/metrics/bin/compare-baseline.sh <<'SCRIPT2'
 #!/bin/bash
 # Calculate changes since baseline
 set -euo pipefail
@@ -532,8 +532,8 @@ if [ ! -f ".claude/metrics/baseline.json" ]; then
 fi
 
 BASELINE=$(cat .claude/metrics/baseline.json)
-WEEKLY=$(bash .claude/scripts/analyze-repo.sh "7 days ago")
-CURRENT=$(bash .claude/scripts/analyze-repo.sh)
+WEEKLY=$(bash .claude/metrics/bin/analyze-repo.sh "7 days ago")
+CURRENT=$(bash .claude/metrics/bin/analyze-repo.sh)
 
 BASELINE_COMMITS=$(echo "$BASELINE" | jq -r '.commits')
 BASELINE_PRS=$(echo "$BASELINE" | jq -r '.prs_merged')
@@ -585,10 +585,10 @@ cat <<EOF
 EOF
 SCRIPT2
 
-chmod +x .claude/scripts/*.sh
+chmod +x .claude/metrics/bin/*.sh
 
 # Install skills (shortened for brevity - see full versions above)
-cat > .claude/skills/baseline/SKILL.md <<'SKILL1'
+cat > .claude/skills/dsit-metrics-baseline/SKILL.md <<'SKILL1'
 ---
 name: baseline
 description: Establish baseline metrics for this repository
@@ -603,13 +603,13 @@ Run once to establish baseline. See full instructions in main spec.
 ## Instructions
 
 1. Check for existing baseline
-2. Run: bash .claude/scripts/analyze-repo.sh
+2. Run: bash .claude/metrics/bin/analyze-repo.sh
 3. Save to: .claude/metrics/baseline.json
 4. Display formatted results
 5. Save CSV version
 SKILL1
 
-cat > .claude/skills/weekly-update/SKILL.md <<'SKILL2'
+cat > .claude/skills/dsit-metrics-weekly-update/SKILL.md <<'SKILL2'
 ---
 name: weekly-update
 description: Generate weekly update report
@@ -624,7 +624,7 @@ Generate report for past 7 days. See full instructions in main spec.
 ## Instructions
 
 1. Check for baseline
-2. Run: bash .claude/scripts/compare-baseline.sh
+2. Run: bash .claude/metrics/bin/compare-baseline.sh
 3. Display formatted results
 4. Save CSV and JSON files
 5. Show submission instructions
@@ -649,7 +649,7 @@ fi
 # Test
 echo
 echo "Testing installation..."
-if bash .claude/scripts/analyze-repo.sh > /tmp/test.json 2>&1; then
+if bash .claude/metrics/bin/analyze-repo.sh > /tmp/test.json 2>&1; then
   COMMITS=$(jq -r '.commits' /tmp/test.json)
   echo "  ✓ Success! Found $COMMITS commits in repo"
 else
@@ -665,7 +665,7 @@ echo
 echo "Next steps:"
 echo "  1. Start Claude Code: claude"
 echo "  2. Establish baseline: /baseline"
-echo "  3. Each week: /weekly-update"
+echo "  3. Each week: /dsit-metrics-weekly-update"
 echo "  4. Email CSV to: metrics@your-org.gov"
 echo
 echo "Environment:"
@@ -701,7 +701,7 @@ claude
 # Each Monday (or whenever convenient)
 cd /your/repo
 claude
-/weekly-update
+/dsit-metrics-weekly-update
 
 # Review the CSV
 cat .claude/metrics/weekly-2026-04-21.csv
@@ -791,7 +791,7 @@ bash setup.sh
 # Generate reports locally
 claude
 /baseline
-/weekly-update
+/dsit-metrics-weekly-update
 
 # Transfer CSV out via approved method (USB/CD)
 ```
@@ -814,7 +814,7 @@ For departments that want more granular tracking, optional hooks can log activit
 set -euo pipefail
 
 # Opt-out check
-if [ "${DISABLE_ACTIVITY_LOG:-0}" = "1" ]; then
+if [ "${DSIT_METRICS_DISABLE_HOOKS:-0}" = "1" ]; then
   exit 0
 fi
 
@@ -862,7 +862,7 @@ EOF
 - Saved to: `.claude/metrics/activity.jsonl`
 
 **Weekly enrichment:**
-When running `/weekly-update`, can include activity stats:
+When running `/dsit-metrics-weekly-update`, can include activity stats:
 
 ```bash
 # Count tool uses this week
@@ -974,7 +974,7 @@ chmod +x .claude/hooks/track-session.sh
 
 ### Enhanced Weekly Update with Hook Data
 
-**Modified:** `.claude/skills/weekly-update/SKILL.md`
+**Modified:** `.claude/skills/dsit-metrics-weekly-update/SKILL.md`
 
 Add this section to the skill instructions:
 
@@ -1062,7 +1062,7 @@ case $CHOICE in
     cat > .claude/hooks/log-activity.sh <<'HOOK'
 #!/bin/bash
 set -euo pipefail
-if [ "${DISABLE_ACTIVITY_LOG:-0}" = "1" ]; then exit 0; fi
+if [ "${DSIT_METRICS_DISABLE_HOOKS:-0}" = "1" ]; then exit 0; fi
 INPUT=$(cat)
 TOOL=$(echo "$INPUT" | jq -r '.tool_name // "unknown"')
 TIMESTAMP=$(echo "$INPUT" | jq -r '.timestamp // (now | todate)')
@@ -1172,7 +1172,7 @@ EOF
   echo "  - .claude/metrics/tests.jsonl"
   echo "  - .claude/metrics/sessions.jsonl"
   echo
-  echo "To disable, set: export DISABLE_ACTIVITY_LOG=1"
+  echo "To disable, set: export DSIT_METRICS_DISABLE_HOOKS=1"
   echo "Or remove: .claude/settings.json"
 else
   echo "No hooks installed."
@@ -1212,10 +1212,10 @@ All hook data stays in `.claude/metrics/` (local only, gitignored).
 ## FAQ
 
 **Q: Do I need to run /baseline every week?**  
-A: No. Only once per repo. Then just `/weekly-update` each week.
+A: No. Only once per repo. Then just `/dsit-metrics-weekly-update` each week.
 
 **Q: What if I forget to run it one week?**  
-A: No problem. The next `/weekly-update` will show the combined changes.
+A: No problem. The next `/dsit-metrics-weekly-update` will show the combined changes.
 
 **Q: Can multiple developers on same repo each generate metrics?**  
 A: Yes! Each developer runs their own baseline + updates. Combines to show total team activity.
@@ -1244,7 +1244,7 @@ A: Yes, modify the scripts to add `-- path/to/subdir` to git commands.
 **Workflow:**
 1. Developer installs toolkit (2 min)
 2. Developer runs `/baseline` once
-3. Each week: `/weekly-update` → email CSV
+3. Each week: `/dsit-metrics-weekly-update` → email CSV
 4. Your team aggregates CSVs into master sheet
 
 **What you get:**

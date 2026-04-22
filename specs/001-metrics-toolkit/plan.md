@@ -5,7 +5,7 @@
 
 ## Summary
 
-A GitHub repo that IS the distribution for a local-only, privacy-safe metrics toolkit. Users tell Claude to install it from the repo URL. Claude copies skills to ~/.claude/skills/ (global), hooks to project .claude/hooks/, and a CLAUDE.md snippet so Claude is always aware of the metrics context. Skills self-bootstrap on first run in any git repo — creating .claude/scripts/ and .claude/metrics/ locally. Only requires git and bash.
+A GitHub repo that IS the distribution for a local-only, privacy-safe metrics toolkit. Users tell Claude to install it from the repo URL. Claude copies skills to ~/.claude/skills/ (global), hooks to project .claude/hooks/, and a CLAUDE.md snippet so Claude is always aware of the metrics context. Skills self-bootstrap on first run in any git repo — creating .claude/metrics/bin/ and .claude/metrics/ locally. Only requires git and bash.
 
 ## Technical Context
 
@@ -38,7 +38,7 @@ User: "install metrics toolkit from github.com/org/claude-metrics-toolkit"
 Claude: clones repo, copies skills to ~/.claude/skills/, done.
 
 User (in any repo): /baseline
-Skill: self-bootstraps .claude/scripts/ and .claude/metrics/, runs analysis
+Skill: self-bootstraps .claude/metrics/bin/ and .claude/metrics/, runs analysis
 ```
 
 ## Project Structure
@@ -47,14 +47,14 @@ Skill: self-bootstraps .claude/scripts/ and .claude/metrics/, runs analysis
 
 ```text
 skills/
-├── metrics-install/SKILL.md    # /metrics-install — global installer
+├── metrics-install/SKILL.md    # /dsit-metrics-install — global installer
 ├── baseline/SKILL.md           # /baseline — establish baseline
-├── weekly-update/SKILL.md      # /weekly-update — weekly delta report
-├── metrics-report/SKILL.md     # /metrics-report — formatted markdown summary
-├── metrics-health/SKILL.md     # /metrics-health — repo health score
-├── metrics-compare/SKILL.md    # /metrics-compare — compare periods/branches
-├── metrics-export/SKILL.md     # /metrics-export — consolidated export
-└── metrics-setup/SKILL.md      # /metrics-setup — install hooks in current project
+├── weekly-update/SKILL.md      # /dsit-metrics-weekly-update — weekly delta report
+├── metrics-report/SKILL.md     # /dsit-metrics-report — formatted markdown summary
+├── metrics-health/SKILL.md     # /dsit-metrics-health — repo health score
+├── metrics-compare/SKILL.md    # /dsit-metrics-compare — compare periods/branches
+├── metrics-export/SKILL.md     # /dsit-metrics-export — consolidated export
+└── metrics-setup/SKILL.md      # /dsit-metrics-setup — install hooks in current project
 scripts/
 ├── analyze-repo.sh             # core: git history analyzer (bash-only)
 ├── compare-baseline.sh         # core: delta calculator (bash-only)
@@ -83,9 +83,9 @@ README.md                       # install instructions
 ├── scripts/
 │   ├── analyze-repo.sh         # copied/bootstrapped from toolkit
 │   ├── compare-baseline.sh     # copied/bootstrapped from toolkit
-│   ├── health-score.sh         # copied on first /metrics-health
-│   └── trend-analyzer.sh       # copied on first /metrics-report
-└── hooks/                      # optional, via /metrics-setup
+│   ├── health-score.sh         # copied on first /dsit-metrics-health
+│   └── trend-analyzer.sh       # copied on first /dsit-metrics-report
+└── hooks/                      # optional, via /dsit-metrics-setup
     ├── log-activity.sh
     ├── track-tests.sh
     └── track-session.sh
@@ -96,22 +96,22 @@ README.md                       # install instructions
 ### Core (MVP)
 | Skill | Purpose |
 |-------|---------|
-| /metrics-install | Global installer — copies all skills to ~/.claude/skills/ |
+| /dsit-metrics-install | Global installer — copies all skills to ~/.claude/skills/ |
 | /baseline | Establish baseline metrics for current repo (self-bootstraps) |
-| /weekly-update | Generate weekly delta report with CSV output |
+| /dsit-metrics-weekly-update | Generate weekly delta report with CSV output |
 
 ### Advanced
 | Skill | Purpose |
 |-------|---------|
-| /metrics-report | Formatted markdown summary with trends, week-over-week comparisons |
-| /metrics-health | Repo health score — commit frequency, contributor diversity, churn rate |
-| /metrics-compare | Compare two time periods or two branches |
-| /metrics-export | Export all historical metrics as consolidated CSV/JSON |
+| /dsit-metrics-report | Formatted markdown summary with trends, week-over-week comparisons |
+| /dsit-metrics-health | Repo health score — commit frequency, contributor diversity, churn rate |
+| /dsit-metrics-compare | Compare two time periods or two branches |
+| /dsit-metrics-export | Export all historical metrics as consolidated CSV/JSON |
 
 ### Infrastructure
 | Skill | Purpose |
 |-------|---------|
-| /metrics-setup | Install optional hooks in current project + inject CLAUDE.md snippet |
+| /dsit-metrics-setup | Install optional hooks in current project + inject CLAUDE.md snippet |
 
 ## Complexity Tracking
 

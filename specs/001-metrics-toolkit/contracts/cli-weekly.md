@@ -1,14 +1,14 @@
-# Contract: /weekly-update Skill
+# Contract: /dsit-metrics-weekly-update Skill
 
 **Type**: Claude Code user-invocable skill
-**Invocation**: `/weekly-update`
+**Invocation**: `/dsit-metrics-weekly-update`
 **Allowed tools**: Bash, Read, Write
 
 ## Behavior
 
 1. Check `.claude/metrics/baseline.env` exists — error if not
 2. Self-bootstrap scripts if missing (same as /baseline)
-3. Run `bash .claude/scripts/compare-baseline.sh`
+3. Run `bash .claude/metrics/bin/compare-baseline.sh`
 4. Display formatted report (this week + cumulative)
 5. Save JSON to `.claude/metrics/weekly-YYYY-MM-DD.json`
 6. Save CSV to `.claude/metrics/weekly-YYYY-MM-DD.csv` with header

@@ -1,5 +1,5 @@
 ---
-name: metrics-desktop
+name: dsit-metrics-desktop
 description: Export all metrics to a named folder on your Desktop, ready to zip and email or drop in a shared drive.
 when_to_use: When a developer wants to share metrics with their team by exporting everything to an easy-to-find location.
 user-invocable: true
@@ -15,7 +15,7 @@ Copies all metrics from this repo to a clean, named folder on your Desktop. Read
 1. **Check metrics exist**:
    ```bash
    if [ ! -f ".claude/metrics/baseline.env" ] && [ ! -d ".claude/metrics" ]; then
-     echo "No metrics found. Run /baseline first."
+     echo "No metrics found. Run /dsit-metrics-baseline first."
    fi
    ```
    If no metrics exist, tell the user and stop.

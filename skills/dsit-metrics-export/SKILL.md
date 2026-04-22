@@ -1,5 +1,5 @@
 ---
-name: metrics-export
+name: dsit-metrics-export
 description: Export all historical metrics as a single consolidated CSV and JSON file for archival or analysis.
 when_to_use: When a developer wants to combine all baseline and weekly data into one file for sharing or import.
 user-invocable: true
@@ -18,7 +18,7 @@ Consolidate all baseline and weekly CSV files into a single export for archival 
    WEEKLY_CSVS=$(ls .claude/metrics/weekly-*.csv 2>/dev/null || true)
    ```
 
-   If no files found, tell user to run `/baseline` and `/weekly-update` first.
+   If no files found, tell user to run `/dsit-metrics-baseline` and `/dsit-metrics-weekly-update` first.
 
 2. **Build consolidated CSV**: Baseline CSVs have 23 columns. Weekly CSVs may have 26 columns if hooks added `tool_uses,test_runs,sessions`. Use the widest header so all rows align, padding shorter rows with empty values:
    ```bash

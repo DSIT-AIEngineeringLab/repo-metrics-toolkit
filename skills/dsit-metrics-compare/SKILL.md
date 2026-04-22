@@ -1,5 +1,5 @@
 ---
-name: metrics-compare
+name: dsit-metrics-compare
 description: Compare repository metrics between two time periods or two branches side by side.
 when_to_use: When a developer wants to compare activity across sprints, releases, or branches.
 argument-hint: "last 7 days vs last 14 days" or "main vs feature-branch"
@@ -13,7 +13,7 @@ Compare repository metrics between two time periods or two branches. Highlights 
 
 ## Instructions
 
-**Self-bootstrap**: If `.claude/scripts/analyze-repo.sh` does not exist, run the full bootstrap from the `/baseline` skill first (create dirs, write scripts, chmod +x).
+**Self-bootstrap**: If `.claude/metrics/bin/analyze-repo.sh` does not exist, run the full bootstrap from the `/dsit-metrics-baseline` skill first (create dirs, write scripts, chmod +x).
 
 The user should provide arguments after `/metrics-compare`. Parse the input to determine comparison mode:
 
@@ -26,12 +26,12 @@ The user should provide arguments after `/metrics-compare`. Parse the input to d
 
 2. **Run analysis for each period**:
    ```bash
-   eval "$(bash .claude/scripts/analyze-repo.sh "7 days ago")"
+   eval "$(bash .claude/metrics/bin/analyze-repo.sh "7 days ago")"
    PERIOD1_COMMITS=$COMMITS; PERIOD1_PRS=$PRS
    PERIOD1_ADDED=$LINES_ADDED; PERIOD1_REMOVED=$LINES_REMOVED
    PERIOD1_CONTRIBUTORS=$CONTRIBUTORS; PERIOD1_FILES=$FILES_CHANGED
 
-   eval "$(bash .claude/scripts/analyze-repo.sh "14 days ago")"
+   eval "$(bash .claude/metrics/bin/analyze-repo.sh "14 days ago")"
    PERIOD2_COMMITS=$((COMMITS - PERIOD1_COMMITS))
    # ... compute period 2 as the delta between 14-day and 7-day windows
    ```

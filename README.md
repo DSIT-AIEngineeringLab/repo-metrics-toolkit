@@ -1,4 +1,4 @@
-# Claude Code Metrics Toolkit
+# DSIT Metrics Toolkit
 
 Local-only git metrics for Claude Code. Baseline your repo, track weekly changes, export CSVs.
 
@@ -6,28 +6,31 @@ Local-only git metrics for Claude Code. Baseline your repo, track weekly changes
 
 ## Install
 
-From this repo in Claude Code:
+```bash
+git clone <repo-url> && cd metrics
+bash install.sh
 ```
-/metrics-install
-```
-Copies skills to `~/.claude/skills/` — available in every project.
+
+This copies skills to `~/.claude/skills/` — available in every project.
+
+Alternatively, from this repo in Claude Code: `/dsit-metrics-install`
 
 ## Use
 
 ```
-/baseline              # once per repo — snapshots current state (< 1 second)
-/weekly-update         # weekly — generates CSV delta report
+/dsit-metrics-baseline              # once per repo — snapshots current state (< 1 second)
+/dsit-metrics-weekly-update         # weekly — generates CSV delta report
 ```
 
 ### Advanced
 
 ```
-/metrics-report        # markdown summary with trend sparklines
-/metrics-health        # repo health score (0-100)
-/metrics-compare       # compare two time periods or branches
-/metrics-export        # consolidate all history into one file
-/metrics-desktop       # copy everything to ~/Desktop for sharing
-/metrics-setup         # install optional activity tracking hooks
+/dsit-metrics-report        # markdown summary with trend sparklines
+/dsit-metrics-health        # repo health score (0-100)
+/dsit-metrics-compare       # compare two time periods or branches
+/dsit-metrics-export        # consolidate all history into one file
+/dsit-metrics-desktop       # copy everything to ~/Desktop for sharing
+/dsit-metrics-setup         # install optional activity tracking hooks
 ```
 
 ## What it measures
@@ -40,7 +43,7 @@ commits, PRs, lines added/removed, contributors, files changed, commit size dist
 
 ## Measuring AI impact
 
-This toolkit is designed for before/after comparison. Run `/baseline` the week before deploying AI tools, then `/weekly-update` each week after.
+This toolkit is designed for before/after comparison. Run `/dsit-metrics-baseline` the week before deploying AI tools, then `/dsit-metrics-weekly-update` each week after.
 
 ### What the metrics tell you
 
@@ -59,7 +62,7 @@ This toolkit is designed for before/after comparison. Run `/baseline` the week b
 ### What to compare
 
 1. **Baseline vs weekly trends** — the whole point of the baseline-then-delta design
-2. **Week-over-week sparklines** (`/metrics-report`) — trajectory, not just snapshots
+2. **Week-over-week sparklines** (`/dsit-metrics-report`) — trajectory, not just snapshots
 3. **Cumulative since baseline** — total impact over the measurement period
 
 ### Limitations
@@ -90,7 +93,7 @@ The unified 23-column CSV schema means you can pivot across developers, repos, a
 
 Everything stays in `.claude/metrics/` (gitignored). Never reads file contents, commit messages, or author names. Zero network calls. You decide when to share by manually emailing the CSV.
 
-Optional hooks track tool usage timestamps only — disable with `export DISABLE_ACTIVITY_LOG=1`.
+Optional hooks track tool usage timestamps only — disable with `export DSIT_METRICS_DISABLE_HOOKS=1`.
 
 ## CSV schema
 
@@ -103,4 +106,4 @@ busiest_day,avg_hours_between,first_time_contributors,file_types,recent_tags,
 conflict_ratio,branches,local_branches,total_tags
 ```
 
-If activity hooks are installed (`/metrics-setup`), weekly CSVs append 3 extra columns: `tool_uses,test_runs,sessions`. The `/metrics-export` command handles mixed column counts automatically.
+If activity hooks are installed (`/dsit-metrics-setup`), weekly CSVs append 3 extra columns: `tool_uses,test_runs,sessions`. The `/dsit-metrics-export` command handles mixed column counts automatically.

@@ -1,5 +1,5 @@
 ---
-name: weekly-update
+name: dsit-metrics-weekly-update
 description: Generate weekly update report showing changes since baseline. Outputs CSV ready for email submission.
 when_to_use: When a developer wants to see what changed this week, generate a report, or create a CSV to submit.
 user-invocable: true
@@ -30,14 +30,14 @@ Generate a report showing this week's activity and cumulative changes since base
      echo "ERROR: No baseline found. Run /baseline first."
    fi
    ```
-   If no baseline exists, tell the user to run `/baseline` first and stop.
+   If no baseline exists, tell the user to run `/dsit-metrics-baseline` first and stop.
 
-2. **Self-bootstrap scripts if missing** (same as /baseline):
-   If `.claude/scripts/analyze-repo.sh` does not exist, create all scripts following the same bootstrap process as `/baseline` step 1.
+2. **Self-bootstrap scripts if missing** (same as /dsit-metrics-baseline):
+   If `.claude/metrics/bin/analyze-repo.sh` does not exist, create all scripts following the same bootstrap process as `/dsit-metrics-baseline` step 1.
 
 3. **Generate update report**:
    ```bash
-   eval "$(bash .claude/scripts/compare-baseline.sh)"
+   eval "$(bash .claude/metrics/bin/compare-baseline.sh)"
    ```
 
 4. **Display formatted results**:
@@ -45,7 +45,7 @@ Generate a report showing this week's activity and cumulative changes since base
    Weekly Update: Week Ending <WEEK_ENDING>
    =========================================
 
-   This Week's Activity:
+   Repository Activity (all contributors):
      Commits:             <WEEK_COMMITS> (small: <SMALL>, medium: <MEDIUM>, large: <LARGE>)
      Median Commit Size:  <WEEK_MEDIAN_COMMIT_SIZE> lines
      PRs Merged:          <WEEK_PRS>

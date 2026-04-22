@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-if [ "${DISABLE_ACTIVITY_LOG:-0}" = "1" ]; then exit 0; fi
+if [ "${DSIT_METRICS_DISABLE_HOOKS:-0}" = "1" ]; then exit 0; fi
 mkdir -p .claude/metrics
 INPUT=$(cat)
 EVENT=$(echo "$INPUT" | grep -o '"hook_event_name":"[^"]*"' | sed 's/"hook_event_name":"//;s/"//' || true)

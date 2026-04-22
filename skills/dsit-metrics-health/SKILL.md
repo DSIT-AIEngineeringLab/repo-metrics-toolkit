@@ -1,5 +1,5 @@
 ---
-name: metrics-health
+name: dsit-metrics-health
 description: Generate a repo health score (0-100) based on commit frequency, contributor diversity, churn rate, and PR velocity.
 when_to_use: When a developer wants a quick health check on their repository with actionable recommendations.
 user-invocable: true
@@ -12,21 +12,21 @@ Compute a composite health score for the repository based on four metrics derive
 
 ## Instructions
 
-1. **Self-bootstrap if needed**: If `.claude/scripts/analyze-repo.sh` does not exist, run the full bootstrap from the `/baseline` skill first.
+1. **Self-bootstrap if needed**: If `.claude/metrics/bin/analyze-repo.sh` does not exist, run the full bootstrap from the `/dsit-metrics-baseline` skill first.
 
-   If `.claude/scripts/health-score.sh` does not exist, create it:
+   If `.claude/metrics/bin/health-score.sh` does not exist, create it:
    ```bash
-   mkdir -p .claude/scripts .claude/metrics
-   cat > .claude/scripts/health-score.sh << 'SCRIPTEOF'
+   mkdir -p .claude/metrics/bin .claude/metrics
+   cat > .claude/metrics/bin/health-score.sh << 'SCRIPTEOF'
    <paste the entire contents of scripts/health-score.sh here>
    SCRIPTEOF
-   chmod +x .claude/scripts/health-score.sh
+   chmod +x .claude/metrics/bin/health-score.sh
    ```
    The script computes 4 sub-scores using windowed git log queries (--since/--until for non-overlapping week buckets), calculates a composite 0-100 health score, and outputs all values as key=value pairs.
 
 2. **Run health analysis**:
    ```bash
-   eval "$(bash .claude/scripts/health-score.sh)"
+   eval "$(bash .claude/metrics/bin/health-score.sh)"
    ```
 
 3. **Display health scorecard**:
